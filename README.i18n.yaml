@@ -1,0 +1,26 @@
+# Bilingual-pair consistency record for README.md.
+# Keyed by heading POSITION (1-based ordinals), because a translated
+# heading does not share a slug. The trailing comment names the English
+# section, for a reader. Re-record with:
+#   python3 scripts/verify-pairing.py --write
+/1:  # astra-guix
+  en: 0d071aa87ba6cfd7
+  zh: 41fd42aa5f9f58fa
+/2/2:  # astra-guix › What this is
+  en: c7ed05f9e31b1bfc
+  zh: 3654e84836daa8cc
+/3/3:  # astra-guix › Status
+  en: 9166f37300771468
+  zh: ff56129d58462355
+/4/4:  # astra-guix › Use it
+  en: 6e943d6915c16fb7
+  zh: 41ce6411ea78ebfa
+/5/5:  # astra-guix › Develop against a checkout
+  en: 5027a64c6418650e
+  zh: bab9c2ab760e4340
+/6/6:  # astra-guix › Conventions
+  en: d3f69ab190168c57
+  zh: e100ad066e526789
+/7/7:  # astra-guix › Licence
+  en: 5e36538a58500cb1
+  zh: d6605faf6698fd4c

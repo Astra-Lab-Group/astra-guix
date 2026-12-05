@@ -1,0 +1,18 @@
+# Agent local instructions — sensitive (remotes, topology, identity).
+# Never published: this repository's primary remote is public.
+AGENTS.local.md
+
+# Guix evaluation output in the working tree
+/result
+/result-*
+
+# Editor and OS noise
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+
+# Python cache from the pairing check
+__pycache__/
+*.pyc
