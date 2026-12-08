@@ -32,11 +32,12 @@ are not published here — this channel describes *what the projects are*, never
 
 ## Status
 
-**The channel is empty, on purpose.** No package has been published yet: the
-first one arrives when the project it packages reaches a milestone that
-produces a release artefact. Adding this channel today is harmless and gains you
-nothing; the sections below are the contract it will honour, not a description
-of content that exists.
+**One package: `pnpm`.** The rule this channel opened with was that the first
+package arrives when the project it packages reaches a milestone that produces a
+release artefact. `astra-norma` reached `0.1.0`, and its gates need pnpm, which
+upstream Guix does not carry. Adding this channel gains you `pnpm` and nothing
+else yet; the sections below remain the contract for what follows rather than a
+description of content that exists.
 
 ## Use it
 
