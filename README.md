@@ -32,12 +32,15 @@ are not published here — this channel describes *what the projects are*, never
 
 ## Status
 
-**One package: `pnpm`.** The rule this channel opened with was that the first
-package arrives when the project it packages reaches a milestone that produces a
-release artefact. `astra-norma` reached `0.1.0`, and its gates need pnpm, which
-upstream Guix does not carry. Adding this channel gains you `pnpm` and nothing
-else yet; the sections below remain the contract for what follows rather than a
-description of content that exists.
+**One subject, three lines: `pnpm-11.28`, `pnpm-12.16`, `pnpm-12.21`.** The rule
+this channel opened with was that the first package arrives when the project it
+packages reaches a milestone that produces a release artefact. `astra-norma`
+reached `0.1.0`, and its gates need pnpm, which upstream Guix does not carry.
+Three lines are carried because three are in use — the harness lockfile pins
+11.28.5, and two of its plugins were written against the 12.x lines — and a
+consumer names the line it needs, so a bump is an edit to that consumer rather
+than a change to everyone sharing one binding. The sections below remain the
+contract for what follows rather than a description of content that exists.
 
 ## Use it
 
