@@ -1,8 +1,14 @@
-;; Who may commit to this channel.  Every commit must be signed by a key
-;; listed here in its parent commit; the keys themselves live on the `keyring'
-;; branch as .key files.  See "Specifying Channel Authorizations" in the Guix
-;; manual.
+;; Who may commit to this channel.  Every commit must be signed by a key listed
+;; here in its parent commit; the keys themselves live on the `keyring' branch
+;; as .key files.  See "Specifying Channel Authorizations" in the Guix manual.
+;;
+;; Two identities commit here and they hold separate keys -- these are not uids
+;; of one key:
+;;   alrcatraz     -> D61A6367...  (astra-guix, fleet)
+;;   zhen-lin.huo  -> B0F3115E...  (also capsa's introduction key)
 (authorizations
  (version 0)
  (("D61A6367B0AB401BE76FC368B01ECDF27D2D156D"
-   (name "alrcatraz"))))
+   (name "alrcatraz"))
+  ("B0F3115E1443673010CE91647C403CA2E7B6861C"
+   (name "zhen-lin"))))
