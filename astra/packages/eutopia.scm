@@ -57,19 +57,21 @@
                      (delete-file-recursively "src")
                      (copy-recursively "src-tmp" ".")
                      (delete-file-recursively "src-tmp"))
-                   ;; The checkout carries files that are not part of the library: the
-                   ;; development environment's `guix.scm`, the test suites, and the scripts
-                   ;; the document gate runs. The build system compiles every `.scm` it finds,
-                   ;; so they are removed here rather than left to fail on an import that only
-                   ;; a contributor's environment provides.
+                   ;; The checkout carries files that are not part of the
+                   ;; library: the development environment's `guix.scm`, the
+                   ;; test suites, and the scripts the document gate runs. The
+                   ;; build system compiles every `.scm` it finds, so they are
+                   ;; removed here rather than left to fail on an import that
+                   ;; only a contributor's environment provides.
                    (for-each (lambda (path)
                                (when (file-exists? path)
                                  (delete-file-recursively path)))
                              '("guix.scm" "test" "tests" "scripts")))))))
     (native-inputs (list guile-3.0))
-    ;; A Guile library is useful only if its consumer can reach its modules, so the
-    ;; dependencies travel with it: a profile that installs a component gets the modules that
-    ;; component imports, without the user naming them.
+    ;; A Guile library is useful only if its consumer can reach its
+    ;; modules, so the dependencies travel with it: a profile that
+    ;; installs a component gets the modules that component imports,
+    ;; without the user naming them.
     (propagated-inputs (append inputs (list guile-3.0)))
     (synopsis synopsis)
     (description description)
@@ -85,21 +87,21 @@
    #:synopsis "The composition kernel of the Eutopia harness"
    #:description
    "Contexts, effects, dependencies and lifecycle: what a component is, how one is activated,
-and the rules a write to a context obeys. It knows nothing about any application domain."))
+and the rules a write to a context obeys.  It knows nothing about any application domain."))
 
 (define-public eutopia
   (package
     (inherit (eutopia-package
               #:name "eutopia"
               #:repo "eutopia"
-              #:commit "42fab9cf9593fae3836190c4a7f620adc4a1eb3d"
-              #:hash "0fh8k2q27qfnyin4pc9qs2kpcqzm11zlkjy7gs6wgiblcw083grw"
+              #:commit "9321eceb2edb58729fbd4468df56ba115d8dfcca"
+              #:hash "1kxy85zia0pj16kbcqnqjbmxrzx6li1l8mjm1hpsc9l9xcjdiqby"
               #:inputs (list eutopia-cordis guile-json-4)
               #:synopsis "The harness core, and the program that starts it"
               #:description
               "The components that turn an instance document into a running harness, and
-`boot`: the program that reads a document, assembles the components it names, wires the model
-service into the loop, and answers one task."))
+`boot`: the program that reads a document, assembles the components it names,
+wires the model service into the loop, and answers one task."))
     (license license:agpl3+)))
 
 (define-public eutopia-context
@@ -118,8 +120,8 @@ compaction that replaces a range of the surface with something readable back."))
   (eutopia-package
    #:name "eutopia-execution"
    #:repo "eutopia-execution"
-   #:commit "b8a47c2bb6899361ac8cafe1e2500a8f8b6e5435"
-   #:hash "1qgcg8015l63awnd4cffbvfc8mq0pji4mkdl8i9gl9kf6dllk9lz"
+   #:commit "1079b3bb777831433de4904cc54e1574453efe2f"
+   #:hash "0iav12hvizgz54mjaz0wl4rskf4v34794hh1z7wph80nggsq30rw"
    #:inputs (list eutopia eutopia-cordis)
    #:synopsis "Starting a program, confining it, and deciding whether it may run"
    #:description
@@ -130,8 +132,8 @@ an operation is permitted at all, and owning what the harness carries out with."
   (eutopia-package
    #:name "eutopia-tools"
    #:repo "eutopia-tools"
-   #:commit "d4b2cfc51ccd74bd6b582dfbf47c4b761eb0461c"
-   #:hash "0acp6ccd3bhfwg4yg4zzp2p4yw98zrhnh0iqrzhsfzy12k1kzsp3"
+   #:commit "9266ce8699914329f3c28c803e9e1eaafa3445d2"
+   #:hash "1zkh0amwd3ks7qv5laawq0k78l7gjg9ag1qkw1fkz7q1lfzjzgra"
    #:inputs (list eutopia eutopia-cordis)
    #:synopsis "What a model can call, and how a call reaches a capability"
    #:description
@@ -142,13 +144,13 @@ has — each declared, offered, called and returned through one vocabulary."))
   (eutopia-package
    #:name "eutopia-security"
    #:repo "eutopia-security"
-   #:commit "82d6fe277088c9cc5d985979116eec1a452887d1"
-   #:hash "13vszfjznpr5mar4rvd3cd4zv8w6cg0bmjk91kqnc1mrvwxq60ml"
+   #:commit "99474ef9c5ac54b3d64d732266d84213105141a8"
+   #:hash "1apw8k6f9n79jc48kx4ql6rkpcrfm0w6whfrlnjxkl4cbyxn270k"
    #:inputs (list eutopia eutopia-cordis)
    #:synopsis "Who reaches an instance, and what the harness carries out with"
    #:description
    "Two components and two directions: delegating a task to a subagent, and the credentials the
-harness itself holds. Neither is a policy about what an agent may do."))
+harness itself holds.  Neither is a policy about what an agent may do."))
 
 (define-public eutopia-cli
   (package
@@ -162,9 +164,9 @@ harness itself holds. Neither is a policy about what an agent may do."))
       #:synopsis "One task, one run, one output"
       #:description
       "The command-line shell for the Eutopia harness: it takes a task, runs it against an
-instance, and writes the answer to standard output. The executable ships with this package,
-because the shell is what a command line is; `boot` is the core's, and this wires it to a
-terminal."))
+instance, and writes the answer to standard output.  The executable ships with
+this package, because the shell is what a command line is; `boot` is the core's,
+and this wires it to a terminal."))
     (arguments
      (list #:phases
            #~(modify-phases %standard-phases
@@ -181,12 +183,14 @@ terminal."))
                              '("guix.scm" "test" "tests" "scripts"))))
                (add-after 'install-documentation 'install-program
                  (lambda* (#:key inputs outputs #:allow-other-keys)
-                   ;; The one thing a user runs. It is not a component: no document names it,
-                   ;; and nothing reaches it through a service key.
+                   ;; The one thing a user runs. It is not a component: no
+                   ;; document names it, and nothing reaches it through a
+                   ;; service key.
                    ;;
-                   ;; The module paths are written into the script. A profile's environment
-                   ;; would supply them too, but the program is often run from a store path or
-                   ;; a shell that has not sourced one, and a command that works only under a
+                   ;; The module paths are written into the script. A profile's
+                   ;; environment would supply them too, but the program is
+                   ;; often run from a store path or a shell that has not
+                   ;; sourced one, and a command that works only under a
                    ;; particular shell configuration is not a command.
                    (let* ((out (assoc-ref outputs "out"))
                           (guile (assoc-ref inputs "guile"))
@@ -205,9 +209,10 @@ terminal."))
                      (call-with-output-file program
                        (lambda (port)
                          (format port "#!~a/bin/guile --no-auto-compile~%!#~%" guile)
-                         ;; `GUILE_LOAD_PATH` is read once at startup into `%load-path`;
-                         ;; setting the variable now would change nothing. The list itself is
-                         ;; what the module system consults.
+                         ;; `GUILE_LOAD_PATH` is read once at startup into
+                         ;; `%load-path`; setting the variable now would
+                         ;; change nothing. The list itself is what the
+                         ;; module system consults.
                          (format port "(set! %load-path (append '~s %load-path))~%"
                                  (apply append
                                         (map (lambda (dir)
@@ -218,12 +223,17 @@ terminal."))
                                              (cons (assoc-ref outputs "out")
                                                    (map (lambda (d) (assoc-ref inputs d))
                                                         deps)))))
-                         (format port "(set! %load-compiled-path (append '~s %load-compiled-path))~%"
+                         (format port
+                                 (string-append
+                                  "(set! %load-compiled-path"
+                                  " (append '~s %load-compiled-path))~%")
                                  (apply append
                                         (map (lambda (dir)
                                                (if dir
-                                                   (list (string-append
-                                                          dir "/lib/guile/3.0/site-ccache"))
+                                                   (list
+                                                    (string-append
+                                                     dir
+                                                     "/lib/guile/3.0/site-ccache"))
                                                    '()))
                                              (cons (assoc-ref outputs "out")
                                                    (map (lambda (d) (assoc-ref inputs d))
