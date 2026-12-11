@@ -87,8 +87,8 @@
   (eutopia-package
    #:name "eutopia-cordis"
    #:repo "eutopia-cordis"
-   #:commit "17abb92713d101221d4a66dc792594cf1e5755d8"
-   #:hash "0isar76ha3cm2kfq96sgcsqcvmgjf50x41q47z854vjlizjhay5x"
+   #:commit "12025f185104b1c951dc8e7cac3d24a61906bf6a"
+   #:hash "1l53mv4bg7n92i2c19gjlc3x0gz373737jdikzyy06sz0mr00rxq"
    #:synopsis "The composition kernel of the Eutopia harness"
    #:description
    "Contexts, effects, dependencies and lifecycle: what a component is, how one is activated,
@@ -126,8 +126,8 @@ compaction that replaces a range of the surface with something readable back."))
   (eutopia-package
    #:name "eutopia-execution"
    #:repo "eutopia-execution"
-   #:commit "1079b3bb777831433de4904cc54e1574453efe2f"
-   #:hash "0iav12hvizgz54mjaz0wl4rskf4v34794hh1z7wph80nggsq30rw"
+   #:commit "0c8d7c4a1d649f42e836f9e99c6b473ca9f8c89a"
+   #:hash "0bjmmv6d500y4rkf49mvvrc0q17na651di63vd4ydg0mxjvvr5f5"
    #:inputs (list eutopia-core eutopia-cordis)
    #:synopsis "Starting a program, confining it, and deciding whether it may run"
    #:description
@@ -138,8 +138,8 @@ an operation is permitted at all, and owning what the harness carries out with."
   (eutopia-package
    #:name "eutopia-tools"
    #:repo "eutopia-tools"
-   #:commit "9266ce8699914329f3c28c803e9e1eaafa3445d2"
-   #:hash "1zkh0amwd3ks7qv5laawq0k78l7gjg9ag1qkw1fkz7q1lfzjzgra"
+   #:commit "fef831ca49858968e73dd1fe1ec65e9d8882a2e4"
+   #:hash "0s37a7na9jd5r9ka87vz3408ah6k98qdmplp3a9s9wiabs3w6x3i"
    #:inputs (list eutopia-core eutopia-cordis)
    #:synopsis "What a model can call, and how a call reaches a capability"
    #:description
@@ -150,8 +150,8 @@ has — each declared, offered, called and returned through one vocabulary."))
   (eutopia-package
    #:name "eutopia-security"
    #:repo "eutopia-security"
-   #:commit "99474ef9c5ac54b3d64d732266d84213105141a8"
-   #:hash "1apw8k6f9n79jc48kx4ql6rkpcrfm0w6whfrlnjxkl4cbyxn270k"
+   #:commit "3dd3fd4db3b8bbc6b1626048f53be6d7f2622fea"
+   #:hash "0wsqy49qa1nl43phq757xg932v95ysnb9f7qwfgc5zbiiwhpjva6"
    #:inputs (list eutopia-core eutopia-cordis)
    #:synopsis "Who reaches an instance, and what the harness carries out with"
    #:description
