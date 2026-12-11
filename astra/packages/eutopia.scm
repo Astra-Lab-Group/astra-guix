@@ -101,8 +101,8 @@ and the rules a write to a context obeys.  It knows nothing about any applicatio
     (inherit (eutopia-package
               #:name "eutopia-core"
               #:repo "eutopia"
-              #:commit "9321eceb2edb58729fbd4468df56ba115d8dfcca"
-              #:hash "1kxy85zia0pj16kbcqnqjbmxrzx6li1l8mjm1hpsc9l9xcjdiqby"
+              #:commit "9566d93a1dc93ab9f1932371424880dbc6d240aa"
+              #:hash "0w7nxdjarf41637xhxnxckyyh0mhr0v1bjnsq74b7jqabpg4zx23"
               #:inputs (list eutopia-cordis guile-json-4)
               #:synopsis "The core library of the Eutopia harness"
               #:description
