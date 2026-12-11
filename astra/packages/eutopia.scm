@@ -155,8 +155,8 @@ has — each declared, offered, called and returned through one vocabulary."))
    #:inputs (list eutopia-core eutopia-cordis)
    #:synopsis "Who reaches an instance, and what the harness carries out with"
    #:description
-   "Two components and two directions: delegating a task to a subagent, and the credentials the
-harness itself holds.  Neither is a policy about what an agent may do."))
+   "Two components and two directions: whether a peer may reach this instance, and the
+credentials the harness itself holds.  Neither is a policy about what an agent may do."))
 
 (define-public eutopia-cli
   (package
