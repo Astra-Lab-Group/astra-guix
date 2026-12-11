@@ -13,6 +13,7 @@
   #:use-module (guix download)
   #:use-module (guix gexp)
   #:use-module (guix build-system guile)
+  #:use-module (guix build-system trivial)
   #:use-module (gnu packages guile)
   #:use-module ((guix licenses) #:prefix license:)
   #:export (eutopia
@@ -41,7 +42,8 @@
 ;;
 ;; The checkout keeps its modules under `src/`; the build system looks at the top level, so
 ;; that one level is moved up before the standard phases run.
-(define* (eutopia-package #:key name repo commit hash synopsis description (inputs '()))
+(define* (eutopia-package #:key name repo commit hash synopsis description
+                     (inputs '()) (script-inputs '()))
   (package
     (name name)
     (version %eutopia-version)
@@ -67,7 +69,10 @@
                                (when (file-exists? path)
                                  (delete-file-recursively path)))
                              '("guix.scm" "test" "tests" "scripts")))))))
-    (native-inputs (list guile-3.0))
+    ;; The paths the script embeds are build-time dependencies: they must
+    ;; exist wherever the program runs. They are not propagated, so
+    ;; installing the shell does not install the product.
+    (native-inputs (append script-inputs (list guile-3.0)))
     ;; A Guile library is useful only if its consumer can reach its
     ;; modules, so the dependencies travel with it: a profile that
     ;; installs a component gets the modules that component imports,
@@ -89,19 +94,20 @@
    "Contexts, effects, dependencies and lifecycle: what a component is, how one is activated,
 and the rules a write to a context obeys.  It knows nothing about any application domain."))
 
-(define-public eutopia
+;; The library is not the product.  `eutopia` names what a user installs; this is what the
+;; components are built from, and it takes the name the product would otherwise have.
+(define-public eutopia-core
   (package
     (inherit (eutopia-package
-              #:name "eutopia"
+              #:name "eutopia-core"
               #:repo "eutopia"
               #:commit "9321eceb2edb58729fbd4468df56ba115d8dfcca"
               #:hash "1kxy85zia0pj16kbcqnqjbmxrzx6li1l8mjm1hpsc9l9xcjdiqby"
               #:inputs (list eutopia-cordis guile-json-4)
-              #:synopsis "The harness core, and the program that starts it"
+              #:synopsis "The core library of the Eutopia harness"
               #:description
-              "The components that turn an instance document into a running harness, and
-`boot`: the program that reads a document, assembles the components it names,
-wires the model service into the loop, and answers one task."))
+              "The components that turn an instance document into a running harness:
+loader, composition, assembly, agent, model, session and the rest of the core."))
     (license license:agpl3+)))
 
 (define-public eutopia-context
@@ -110,7 +116,7 @@ wires the model service into the loop, and answers one task."))
    #:repo "eutopia-context"
    #:commit "edcbf8d445a08498347cd48eb697723d50234fcd"
    #:hash "1254hjjbgap518b4nfl7cblnvxjf87d67qgbyrzr33ssyyyqhrrn"
-   #:inputs (list eutopia eutopia-cordis)
+   #:inputs (list eutopia-core eutopia-cordis)
    #:synopsis "Keeping a conversation inside the model's window"
    #:description
    "A meter that measures the pressure a conversation puts on the model's window, and a
@@ -122,7 +128,7 @@ compaction that replaces a range of the surface with something readable back."))
    #:repo "eutopia-execution"
    #:commit "1079b3bb777831433de4904cc54e1574453efe2f"
    #:hash "0iav12hvizgz54mjaz0wl4rskf4v34794hh1z7wph80nggsq30rw"
-   #:inputs (list eutopia eutopia-cordis)
+   #:inputs (list eutopia-core eutopia-cordis)
    #:synopsis "Starting a program, confining it, and deciding whether it may run"
    #:description
    "The execution layer: launching a subprocess, confining it to a workspace, deciding whether
@@ -134,7 +140,7 @@ an operation is permitted at all, and owning what the harness carries out with."
    #:repo "eutopia-tools"
    #:commit "9266ce8699914329f3c28c803e9e1eaafa3445d2"
    #:hash "1zkh0amwd3ks7qv5laawq0k78l7gjg9ag1qkw1fkz7q1lfzjzgra"
-   #:inputs (list eutopia eutopia-cordis)
+   #:inputs (list eutopia-core eutopia-cordis)
    #:synopsis "What a model can call, and how a call reaches a capability"
    #:description
    "The tool surface: the registry a capability is declared to, and the tools a complete agent
@@ -146,7 +152,7 @@ has — each declared, offered, called and returned through one vocabulary."))
    #:repo "eutopia-security"
    #:commit "99474ef9c5ac54b3d64d732266d84213105141a8"
    #:hash "1apw8k6f9n79jc48kx4ql6rkpcrfm0w6whfrlnjxkl4cbyxn270k"
-   #:inputs (list eutopia eutopia-cordis)
+   #:inputs (list eutopia-core eutopia-cordis)
    #:synopsis "Who reaches an instance, and what the harness carries out with"
    #:description
    "Two components and two directions: delegating a task to a subagent, and the credentials the
@@ -160,7 +166,9 @@ harness itself holds.  Neither is a policy about what an agent may do."))
       #:repo "eutopia-cli"
       #:commit "f0664eccdc6b7a9359d8792fd53f02c121e6bed4"
       #:hash "07wd83qmlpnf63dsrmcv4w0g58wrr4qxw8kjhq8nf2ls33aqsxfq"
-      #:inputs (list eutopia eutopia-cordis guile-json-4)
+      #:inputs (list eutopia-core eutopia-cordis guile-json-4)
+      #:script-inputs (list eutopia-context eutopia-execution
+                           eutopia-tools eutopia-security)
       #:synopsis "One task, one run, one output"
       #:description
       "The command-line shell for the Eutopia harness: it takes a task, runs it against an
@@ -196,7 +204,10 @@ and this wires it to a terminal."))
                           (guile (assoc-ref inputs "guile"))
                           (bin (string-append out "/bin"))
                           (program (string-append bin "/eutopia"))
-                          (deps '("eutopia" "eutopia-cordis" "guile-json")))
+                          (deps '("eutopia-core" "eutopia-cordis"
+                                  "eutopia-context" "eutopia-execution"
+                                  "eutopia-tools" "eutopia-security"
+                                  "guile-json")))
                      ;; The build environment carries neither srfi-1 nor ice-9 string-fun;
                      ;; joining a list is three lines, so it is written here rather than
                      ;; imported.
@@ -253,3 +264,25 @@ and this wires it to a terminal."))
                           port)))
                      (chmod program #o755)))))))))
 
+;; distribution.md §Packages: "`eutopia` is what a user installs and `eutopia-cli` is what
+;; runs."  A product has no source of its own — it is the set of pins rather than a part of
+;; it — so installing it installs the shell, the tool surface, the execution layer, the
+;; credentials and the context machinery together, each at the commit this channel pins.
+(define-public eutopia
+  (package
+    (name "eutopia")
+    (version %eutopia-version)
+    (source #f)
+    (build-system trivial-build-system)
+    (arguments '(#:builder (begin (mkdir %output) #t)))
+    (propagated-inputs
+     (list eutopia-cli eutopia-context eutopia-execution eutopia-tools eutopia-security))
+    (synopsis "The Eutopia agent harness")
+    (description
+      "The Eutopia agent harness, installed as one: the command-line shell,
+the tool surface, the execution layer, the credentials the harness holds,
+and context management.  Every part is a package of its own, so a
+deployment may replace one; installing this one installs them all at the
+commits this channel pins.")
+    (home-page "https://github.com/Astra-Lab-Group/eutopia")
+    (license license:agpl3+)))
