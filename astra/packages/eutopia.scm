@@ -22,6 +22,7 @@
             eutopia-execution
             eutopia-tools
             eutopia-security
+            eutopia-norma
             eutopia-cli))
 
 (define %eutopia-version "0.1.0")
@@ -157,6 +158,19 @@ has — each declared, offered, called and returned through one vocabulary."))
    #:description
    "Two components and two directions: whether a peer may reach this instance, and the
 credentials the harness itself holds.  Neither is a policy about what an agent may do."))
+
+(define-public eutopia-norma
+  (eutopia-package
+   #:name "eutopia-norma"
+   #:repo "astra-norma"
+   #:commit "20780324cc736a6d2c37f8c5eff3049ff2072722"
+   #:hash "1s7n21cy67ai72di481l4p1v52gd01vx71jjiivmga8m1842zypq"
+   #:synopsis "Working principles, delivered in layers"
+   #:description
+   "The principles a session's declared scopes select, contributed to the context rather
+than assembled into a prompt.  The scope tree and the matching live in the shared norma
+core, which serves the other harnesses too; this package ships the component Eutopia
+names, so a principle written for one host is one the others can deliver."))
 
 (define-public eutopia-cli
   (package
