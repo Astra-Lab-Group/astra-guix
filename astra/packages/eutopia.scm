@@ -23,9 +23,10 @@
             eutopia-tools
             eutopia-security
             eutopia-norma
+            eutopia-rsi
             eutopia-cli))
 
-(define %eutopia-version "0.1.0")
+(define %eutopia-version "0.2.0")
 
 ;; A component's source is the commit the release pins. `url-fetch` of the archive is used
 ;; rather than `git-fetch` because the hash below was computed from the archive — a repository
@@ -102,8 +103,8 @@ and the rules a write to a context obeys.  It knows nothing about any applicatio
     (inherit (eutopia-package
               #:name "eutopia-core"
               #:repo "eutopia"
-              #:commit "9566d93a1dc93ab9f1932371424880dbc6d240aa"
-              #:hash "0w7nxdjarf41637xhxnxckyyh0mhr0v1bjnsq74b7jqabpg4zx23"
+              #:commit "2c2c8495a69fdc6524dd3224d88d58bf8948110b"
+              #:hash "1c49lc116i441358q9gibdiw0bsqifg6sgcvnzkl9z80dwmmq7rq"
               #:inputs (list eutopia-cordis guile-json-4)
               #:synopsis "The core library of the Eutopia harness"
               #:description
@@ -163,14 +164,27 @@ credentials the harness itself holds.  Neither is a policy about what an agent m
   (eutopia-package
    #:name "eutopia-norma"
    #:repo "astra-norma"
-   #:commit "be35263d8fb293908f6a17dbb2527fe45bbc4f97"
-   #:hash "1k4wxir8vj8bpds80vi1ynfy4xbvq9n969p5j5fjl8fpbqn6y8mj"
+   #:commit "097ddebf5d02e1ff134ad36cf54b0950cbb9fc0a"
+   #:hash "00s0fj3ndpgfslaqvc3fh7831781zhcj1mylxvn0w7cg215z8n4m"
    #:synopsis "Working principles, delivered in layers"
    #:description
    "The principles a session's declared scopes select, contributed to the context rather
 than assembled into a prompt.  The scope tree and the matching live in the shared norma
 core, which serves the other harnesses too; this package ships the component Eutopia
 names, so a principle written for one host is one the others can deliver."))
+
+(define-public eutopia-rsi
+  (eutopia-package
+   #:name "eutopia-rsi"
+   #:repo "eutopia-rsi"
+   #:commit "959163514ae2d969e7c79e00514743871b49fab3"
+   #:hash "0i9l2qc3dcsa2hn1nkkmbyaddvfnjiljgr5zbcgmbngsp64g6hjs"
+   #:synopsis "Observation, thresholds and a verdict, with the judge outside"
+   #:description
+   "What an instance records about its own failures, when a signature has crossed enough to
+warrant a change, and what a change was judged to have done.  The judge that decides is a
+separate process with its own source, credentials and namespace; this package ships the
+machinery and the rule, not the judge's program, which the deployer installs."))
 
 (define-public eutopia-cli
   (package
@@ -290,13 +304,15 @@ and this wires it to a terminal."))
     (build-system trivial-build-system)
     (arguments '(#:builder (begin (mkdir %output) #t)))
     (propagated-inputs
-     (list eutopia-cli eutopia-context eutopia-execution eutopia-tools eutopia-security))
+     (list eutopia-cli eutopia-context eutopia-execution eutopia-tools eutopia-security
+           eutopia-norma eutopia-rsi))
     (synopsis "The Eutopia agent harness")
     (description
       "The Eutopia agent harness, installed as one: the command-line shell,
 the tool surface, the execution layer, the credentials the harness holds,
-and context management.  Every part is a package of its own, so a
-deployment may replace one; installing this one installs them all at the
-commits this channel pins.")
+context management, the principles a session's scopes select, and the
+improvement machinery whose judge runs outside the harness.  Every part is a
+package of its own, so a deployment may replace one; installing this one
+installs them all at the commits this channel pins.")
     (home-page "https://github.com/Astra-Lab-Group/eutopia")
     (license license:agpl3+)))
