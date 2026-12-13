@@ -26,7 +26,7 @@
             eutopia-rsi
             eutopia-cli))
 
-(define %eutopia-version "0.2.0")
+(define %eutopia-release "0.2.0")
 
 ;; A component's source is the commit the release pins. `url-fetch` of the archive is used
 ;; rather than `git-fetch` because the hash below was computed from the archive — a repository
@@ -44,11 +44,11 @@
 ;;
 ;; The checkout keeps its modules under `src/`; the build system looks at the top level, so
 ;; that one level is moved up before the standard phases run.
-(define* (eutopia-package #:key name repo commit hash synopsis description
+(define* (eutopia-package #:key name version repo commit hash synopsis description
                      (inputs '()) (script-inputs '()))
   (package
     (name name)
-    (version %eutopia-version)
+    (version version)
     (source (eutopia-source repo commit hash))
     (build-system guile-build-system)
     (arguments
@@ -88,6 +88,7 @@
 (define-public eutopia-cordis
   (eutopia-package
    #:name "eutopia-cordis"
+   #:version "0.1.0"
    #:repo "eutopia-cordis"
    #:commit "12025f185104b1c951dc8e7cac3d24a61906bf6a"
    #:hash "1l53mv4bg7n92i2c19gjlc3x0gz373737jdikzyy06sz0mr00rxq"
@@ -102,6 +103,7 @@ and the rules a write to a context obeys.  It knows nothing about any applicatio
   (package
     (inherit (eutopia-package
               #:name "eutopia-core"
+   #:version "0.1.0"
               #:repo "eutopia"
               #:commit "2c2c8495a69fdc6524dd3224d88d58bf8948110b"
               #:hash "1c49lc116i441358q9gibdiw0bsqifg6sgcvnzkl9z80dwmmq7rq"
@@ -115,6 +117,7 @@ loader, composition, assembly, agent, model, session and the rest of the core.")
 (define-public eutopia-context
   (eutopia-package
    #:name "eutopia-context"
+   #:version "0.1.0"
    #:repo "eutopia-context"
    #:commit "edcbf8d445a08498347cd48eb697723d50234fcd"
    #:hash "1254hjjbgap518b4nfl7cblnvxjf87d67qgbyrzr33ssyyyqhrrn"
@@ -127,6 +130,7 @@ compaction that replaces a range of the surface with something readable back."))
 (define-public eutopia-execution
   (eutopia-package
    #:name "eutopia-execution"
+   #:version "0.1.0"
    #:repo "eutopia-execution"
    #:commit "0c8d7c4a1d649f42e836f9e99c6b473ca9f8c89a"
    #:hash "0bjmmv6d500y4rkf49mvvrc0q17na651di63vd4ydg0mxjvvr5f5"
@@ -139,6 +143,7 @@ an operation is permitted at all, and owning what the harness carries out with."
 (define-public eutopia-tools
   (eutopia-package
    #:name "eutopia-tools"
+   #:version "0.1.0"
    #:repo "eutopia-tools"
    #:commit "fef831ca49858968e73dd1fe1ec65e9d8882a2e4"
    #:hash "0s37a7na9jd5r9ka87vz3408ah6k98qdmplp3a9s9wiabs3w6x3i"
@@ -151,6 +156,7 @@ has — each declared, offered, called and returned through one vocabulary."))
 (define-public eutopia-security
   (eutopia-package
    #:name "eutopia-security"
+   #:version "0.1.0"
    #:repo "eutopia-security"
    #:commit "3dd3fd4db3b8bbc6b1626048f53be6d7f2622fea"
    #:hash "0wsqy49qa1nl43phq757xg932v95ysnb9f7qwfgc5zbiiwhpjva6"
@@ -163,6 +169,7 @@ credentials the harness itself holds.  Neither is a policy about what an agent m
 (define-public eutopia-norma
   (eutopia-package
    #:name "eutopia-norma"
+   #:version "0.1.0"
    #:repo "astra-norma"
    #:commit "097ddebf5d02e1ff134ad36cf54b0950cbb9fc0a"
    #:hash "00s0fj3ndpgfslaqvc3fh7831781zhcj1mylxvn0w7cg215z8n4m"
@@ -176,6 +183,7 @@ names, so a principle written for one host is one the others can deliver."))
 (define-public eutopia-rsi
   (eutopia-package
    #:name "eutopia-rsi"
+   #:version "0.2.0"
    #:repo "eutopia-rsi"
    #:commit "959163514ae2d969e7c79e00514743871b49fab3"
    #:hash "0i9l2qc3dcsa2hn1nkkmbyaddvfnjiljgr5zbcgmbngsp64g6hjs"
@@ -191,6 +199,7 @@ machinery and the rule, not the judge's program, which the deployer installs."))
     (inherit
      (eutopia-package
       #:name "eutopia-cli"
+   #:version "0.1.0"
       #:repo "eutopia-cli"
       #:commit "f0664eccdc6b7a9359d8792fd53f02c121e6bed4"
       #:hash "07wd83qmlpnf63dsrmcv4w0g58wrr4qxw8kjhq8nf2ls33aqsxfq"
@@ -299,7 +308,7 @@ and this wires it to a terminal."))
 (define-public eutopia
   (package
     (name "eutopia")
-    (version %eutopia-version)
+    (version %eutopia-release)
     (source #f)
     (build-system trivial-build-system)
     (arguments '(#:builder (begin (mkdir %output) #t)))
