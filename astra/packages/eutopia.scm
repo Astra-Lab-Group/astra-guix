@@ -163,8 +163,8 @@ credentials the harness itself holds.  Neither is a policy about what an agent m
   (eutopia-package
    #:name "eutopia-norma"
    #:repo "astra-norma"
-   #:commit "be35263d8fb293908f6a17dbb2527fe45bbc4f97"
-   #:hash "1k4wxir8vj8bpds80vi1ynfy4xbvq9n969p5j5fjl8fpbqn6y8mj"
+   #:commit "097ddebf5d02e1ff134ad36cf54b0950cbb9fc0a"
+   #:hash "00s0fj3ndpgfslaqvc3fh7831781zhcj1mylxvn0w7cg215z8n4m"
    #:synopsis "Working principles, delivered in layers"
    #:description
    "The principles a session's declared scopes select, contributed to the context rather
