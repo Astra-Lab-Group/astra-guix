@@ -23,6 +23,7 @@
             eutopia-tools
             eutopia-security
             eutopia-norma
+            eutopia-rsi
             eutopia-cli))
 
 (define %eutopia-version "0.1.0")
@@ -171,6 +172,19 @@ credentials the harness itself holds.  Neither is a policy about what an agent m
 than assembled into a prompt.  The scope tree and the matching live in the shared norma
 core, which serves the other harnesses too; this package ships the component Eutopia
 names, so a principle written for one host is one the others can deliver."))
+
+(define-public eutopia-rsi
+  (eutopia-package
+   #:name "eutopia-rsi"
+   #:repo "eutopia-rsi"
+   #:commit "959163514ae2d969e7c79e00514743871b49fab3"
+   #:hash "0i9l2qc3dcsa2hn1nkkmbyaddvfnjiljgr5zbcgmbngsp64g6hjs"
+   #:synopsis "Observation, thresholds and a verdict, with the judge outside"
+   #:description
+   "What an instance records about its own failures, when a signature has crossed enough to
+warrant a change, and what a change was judged to have done.  The judge that decides is a
+separate process with its own source, credentials and namespace; this package ships the
+machinery and the rule, not the judge's program, which the deployer installs."))
 
 (define-public eutopia-cli
   (package
