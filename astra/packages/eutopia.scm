@@ -26,7 +26,7 @@
             eutopia-rsi
             eutopia-cli))
 
-(define %eutopia-version "0.1.0")
+(define %eutopia-version "0.2.0")
 
 ;; A component's source is the commit the release pins. `url-fetch` of the archive is used
 ;; rather than `git-fetch` because the hash below was computed from the archive — a repository
@@ -103,8 +103,8 @@ and the rules a write to a context obeys.  It knows nothing about any applicatio
     (inherit (eutopia-package
               #:name "eutopia-core"
               #:repo "eutopia"
-              #:commit "9566d93a1dc93ab9f1932371424880dbc6d240aa"
-              #:hash "0w7nxdjarf41637xhxnxckyyh0mhr0v1bjnsq74b7jqabpg4zx23"
+              #:commit "2c2c8495a69fdc6524dd3224d88d58bf8948110b"
+              #:hash "1c49lc116i441358q9gibdiw0bsqifg6sgcvnzkl9z80dwmmq7rq"
               #:inputs (list eutopia-cordis guile-json-4)
               #:synopsis "The core library of the Eutopia harness"
               #:description
