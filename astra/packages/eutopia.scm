@@ -304,13 +304,15 @@ and this wires it to a terminal."))
     (build-system trivial-build-system)
     (arguments '(#:builder (begin (mkdir %output) #t)))
     (propagated-inputs
-     (list eutopia-cli eutopia-context eutopia-execution eutopia-tools eutopia-security))
+     (list eutopia-cli eutopia-context eutopia-execution eutopia-tools eutopia-security
+           eutopia-norma eutopia-rsi))
     (synopsis "The Eutopia agent harness")
     (description
       "The Eutopia agent harness, installed as one: the command-line shell,
 the tool surface, the execution layer, the credentials the harness holds,
-and context management.  Every part is a package of its own, so a
-deployment may replace one; installing this one installs them all at the
-commits this channel pins.")
+context management, the principles a session's scopes select, and the
+improvement machinery whose judge runs outside the harness.  Every part is a
+package of its own, so a deployment may replace one; installing this one
+installs them all at the commits this channel pins.")
     (home-page "https://github.com/Astra-Lab-Group/eutopia")
     (license license:agpl3+)))
