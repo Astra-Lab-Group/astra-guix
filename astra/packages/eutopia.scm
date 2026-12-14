@@ -17,6 +17,8 @@
   #:use-module (gnu packages guile)
   #:use-module ((guix licenses) #:prefix license:)
   #:export (eutopia
+            eutopia-protocol
+            eutopia-delegation
             eutopia-cordis
             eutopia-context
             eutopia-execution
@@ -26,7 +28,7 @@
             eutopia-rsi
             eutopia-cli))
 
-(define %eutopia-release "0.2.0")
+(define %eutopia-release "0.3.0")
 
 ;; A component's source is the commit the release pins. `url-fetch` of the archive is used
 ;; rather than `git-fetch` because the hash below was computed from the archive — a repository
@@ -105,8 +107,8 @@ and the rules a write to a context obeys.  It knows nothing about any applicatio
               #:name "eutopia-core"
    #:version "0.1.0"
               #:repo "eutopia"
-              #:commit "2c2c8495a69fdc6524dd3224d88d58bf8948110b"
-              #:hash "1c49lc116i441358q9gibdiw0bsqifg6sgcvnzkl9z80dwmmq7rq"
+              #:commit "4ea5ed5492e5871a53993dcc2ed3f4eddd88c7a9"
+              #:hash "05sbn3w2vd5hw51dgmddygcdvjw1ffpppr1p4z7ppxjv6y591fd4"
               #:inputs (list eutopia-cordis guile-json-4)
               #:synopsis "The core library of the Eutopia harness"
               #:description
@@ -145,8 +147,8 @@ an operation is permitted at all, and owning what the harness carries out with."
    #:name "eutopia-tools"
    #:version "0.1.0"
    #:repo "eutopia-tools"
-   #:commit "fef831ca49858968e73dd1fe1ec65e9d8882a2e4"
-   #:hash "0s37a7na9jd5r9ka87vz3408ah6k98qdmplp3a9s9wiabs3w6x3i"
+   #:commit "62ab00bb37c2a3cfa62e692143509ce313c1e3ff"
+   #:hash "06bkqzrfk26pc9q7zx7b05ny1k0mqir789s6bn5p7s2h3gpkzh14"
    #:inputs (list eutopia-core eutopia-cordis)
    #:synopsis "What a model can call, and how a call reaches a capability"
    #:description
@@ -183,10 +185,10 @@ names, so a principle written for one host is one the others can deliver."))
 (define-public eutopia-rsi
   (eutopia-package
    #:name "eutopia-rsi"
-   #:version "0.2.0"
+   #:version "0.1.0"
    #:repo "eutopia-rsi"
-   #:commit "959163514ae2d969e7c79e00514743871b49fab3"
-   #:hash "0i9l2qc3dcsa2hn1nkkmbyaddvfnjiljgr5zbcgmbngsp64g6hjs"
+   #:commit "5a4e04958857aaea1beb6e98ad0645d59c56fa7a"
+   #:hash "0cb014r3qkzwbr9m0i3fqp7grg3sih9qd7m4i2ki05cjdgaim3vw"
    #:synopsis "Observation, thresholds and a verdict, with the judge outside"
    #:description
    "What an instance records about its own failures, when a signature has crossed enough to
@@ -201,8 +203,8 @@ machinery and the rule, not the judge's program, which the deployer installs."))
       #:name "eutopia-cli"
    #:version "0.1.0"
       #:repo "eutopia-cli"
-      #:commit "f0664eccdc6b7a9359d8792fd53f02c121e6bed4"
-      #:hash "07wd83qmlpnf63dsrmcv4w0g58wrr4qxw8kjhq8nf2ls33aqsxfq"
+      #:commit "a799c5f095b5725dc078da8a8d8a652fccd4c21f"
+      #:hash "1jy2qfpd6msijimdlkc1kfqv2kvlkmd9qx0l621szr0517yz7p4x"
       #:inputs (list eutopia-core eutopia-cordis guile-json-4)
       #:script-inputs (list eutopia-context eutopia-execution
                            eutopia-tools eutopia-security)
@@ -305,6 +307,34 @@ and this wires it to a terminal."))
 ;; runs."  A product has no source of its own — it is the set of pins rather than a part of
 ;; it — so installing it installs the shell, the tool surface, the execution layer, the
 ;; credentials and the context machinery together, each at the commit this channel pins.
+
+(define-public eutopia-protocol
+  (eutopia-package
+   #:name "eutopia-protocol"
+   #:version "0.1.0"
+   #:repo "eutopia-protocol"
+   #:commit "01610b3dbee31e4d332b696ce75e05098ffb7502"
+   #:hash "1d9b6fhq204zcj6sbykyqs2snjbdj2mdk9rnssbikdqzbidrvsxs"
+   #:inputs (list eutopia-core eutopia-cordis guile-json-4)
+   #:synopsis "The harness's outward interface: a host, and the adapters that speak protocols"
+   #:description
+   "A mapping from an external identifier to a session, kept outside the upstream session
+schema, with the operations a protocol needs; the ACP and A2A adapters that translate onto
+those operations; and the bundle an ACP deployment assembles."))
+
+(define-public eutopia-delegation
+  (eutopia-package
+   #:name "eutopia-delegation"
+   #:version "0.1.0"
+   #:repo "eutopia-delegation"
+   #:commit "2d960f272e5c184da450b8915c9d6301c5108ad4"
+   #:hash "1k1wxv31hpdjcywqfzmrdmw92rfhns31l6fnkdiiz08jcg724hfr"
+   #:inputs (list eutopia-core eutopia-cordis)
+   #:synopsis "Which instances exist, and what each is for"
+   #:description
+   "A registry of instances carrying a name, an endpoint and a role. It answers lookups and
+nothing else: reaching an endpoint is the protocol's work and permission is another component's."))
+
 (define-public eutopia
   (package
     (name "eutopia")
@@ -314,7 +344,7 @@ and this wires it to a terminal."))
     (arguments '(#:builder (begin (mkdir %output) #t)))
     (propagated-inputs
      (list eutopia-cli eutopia-context eutopia-execution eutopia-tools eutopia-security
-           eutopia-norma eutopia-rsi))
+           eutopia-norma eutopia-rsi eutopia-protocol eutopia-delegation))
     (synopsis "The Eutopia agent harness")
     (description
       "The Eutopia agent harness, installed as one: the command-line shell,
