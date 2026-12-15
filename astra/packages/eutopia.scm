@@ -30,6 +30,83 @@
 
 (define %eutopia-release "0.3.0")
 
+;; assembly.md §Resolution: a tag or commit row is checked against "evidence recorded with
+;; the package when it was built — the commit it came from, and the tags that point at
+;; it". The generator reads every module the package ships, takes `component-provides` and
+;; `component-version` from the source, and writes one `(eutopia evidence <component>)`
+;; module per component. A checkout is not a package build and has no evidence; a tag or
+;; commit row against it is refused before anything starts.
+(define %write-evidence
+  '((use-modules (ice-9 ftw) (srfi srfi-1) (ice-9 format))
+
+     (define (scheme-files dir)
+       (append-map (lambda (name)
+                     (let ((path (string-append dir "/" name)))
+                       (cond ((or (string=? name ".") (string=? name "..")) '())
+                             ((string-suffix? ".scm" name) (list path))
+                             ((file-is-directory? path) (scheme-files path))
+                             (else '()))))
+                   (scandir dir)))
+
+     (define (forms-of path)
+       (call-with-input-file path
+         (lambda (port)
+           (let loop ((acc '()))
+             (let ((form (read port)))
+               (if (eof-object? form) (reverse acc) (loop (cons form acc))))))))
+
+     (define (definition-name form)
+       (and (pair? form) (eq? (car form) 'define)
+            (pair? (cadr form)) (car (cadr form))))
+
+     (define (provided-of forms)
+       (let ((f (find (lambda (f) (eq? (definition-name f) 'component-provides)) forms)))
+         (and f (let ((body (caddr f)))
+                  (and (pair? body) (eq? (car body) 'quote) (cadr body))))))
+
+     (define (version-of forms)
+       (let ((f (find (lambda (f) (eq? (definition-name f) 'component-version)) forms)))
+         (and f (caddr f))))
+
+     (define (module-name-of path)
+       (map string->symbol
+            (string-split (string-drop-right path (string-length ".scm")) #\/)))
+
+     (define (tag-name component version)
+       (let* ((s (symbol->string component))
+              (rest (if (string-prefix? "eutopia-" s)
+                        (substring s (string-length "eutopia-"))
+                        s)))
+         (string-append rest "-v" version)))
+
+     (define (write-component! dir module component version commit)
+       (let ((path (string-append dir "/" (symbol->string component) ".scm")))
+         (call-with-output-file path
+           (lambda (port)
+             (format port "(define-module (eutopia evidence ~a)~%  #:export (component-evidence))~%~a"
+                     component
+                     (format #f "(define component-evidence~%  '((module ~s)~%    (commit ~s)~%    (tags (~s))))~%"
+                             module commit (tag-name component version)))))))
+
+     (let ((commit (cadr (command-line))))
+       (unless (file-exists? "eutopia/evidence") (mkdir "eutopia/evidence"))
+       (for-each
+        (lambda (path)
+          (let* ((forms (forms-of path))
+                 (components (provided-of forms))
+                 (version (version-of forms)))
+            (when components
+              (for-each (lambda (component)
+                          (write-component! "eutopia/evidence" (module-name-of path)
+                                            component version commit))
+                        components))))
+        (sort (scheme-files "eutopia") string<?)))))
+
+(define %write-evidence-text
+  (call-with-output-string
+    (lambda (port)
+      (for-each (lambda (form) (write form port) (newline port)) %write-evidence))))
+
 ;; A component's source is the commit the release pins. `url-fetch` of the archive is used
 ;; rather than `git-fetch` because the hash below was computed from the archive — a repository
 ;; tree and its archive are not the same bytes, and one hash cannot check both.
@@ -72,7 +149,18 @@
                    (for-each (lambda (path)
                                (when (file-exists? path)
                                  (delete-file-recursively path)))
-                             '("guix.scm" "test" "tests" "scripts")))))))
+                             '("guix.scm" "test" "tests" "scripts"))))
+               (add-after 'flatten-src 'write-evidence
+                 (lambda _
+                   ;; The commit this package was built from and the tag each
+                   ;; component's version carries, recorded with the package: the
+                   ;; evidence a tag or commit row is checked against.
+                   (let ((program (string-append (or (getenv "TMPDIR") "/tmp")
+                                                 "/write-evidence-program")))
+                     (call-with-output-file program
+                       (lambda (port) (display #$%write-evidence-text port)))
+                     (invoke "guile" "--no-auto-compile" "-s" program
+                             #$commit)))))))
     ;; The paths the script embeds are build-time dependencies: they must
     ;; exist wherever the program runs. They are not propagated, so
     ;; installing the shell does not install the product.
@@ -228,6 +316,14 @@ and this wires it to a terminal."))
                                (when (file-exists? path)
                                  (delete-file-recursively path)))
                              '("guix.scm" "test" "tests" "scripts"))))
+               (add-after 'flatten-src 'write-evidence
+                 (lambda _
+                   (let ((program (string-append (or (getenv "TMPDIR") "/tmp")
+                                                 "/write-evidence-program")))
+                     (call-with-output-file program
+                       (lambda (port) (display #$%write-evidence-text port)))
+                     (invoke "guile" "--no-auto-compile" "-s" program
+                             "a799c5f095b5725dc078da8a8d8a652fccd4c21f"))))
                (add-after 'install-documentation 'install-program
                  (lambda* (#:key inputs outputs #:allow-other-keys)
                    ;; The one thing a user runs. It is not a component: no
