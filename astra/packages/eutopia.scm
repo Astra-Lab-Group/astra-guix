@@ -26,9 +26,11 @@
             eutopia-security
             eutopia-norma
             eutopia-rsi
+            eutopia-agency
+            eutopia-storage
             eutopia-cli))
 
-(define %eutopia-release "0.3.0")
+(define %eutopia-release "0.4.0")
 
 ;; assembly.md §Resolution: a tag or commit row is checked against "evidence recorded with
 ;; the package when it was built — the commit it came from, and the tags that point at
@@ -180,8 +182,8 @@
    #:name "eutopia-cordis"
    #:version "0.1.0"
    #:repo "eutopia-cordis"
-   #:commit "12025f185104b1c951dc8e7cac3d24a61906bf6a"
-   #:hash "1l53mv4bg7n92i2c19gjlc3x0gz373737jdikzyy06sz0mr00rxq"
+   #:commit "3a792e6286240d769fdd9d3777fb31f64e1be5c1"
+   #:hash "072a95sl9vxn0gjfx6rsa4rwmd11dsnw02151q2md2zlx95v78i4"
    #:synopsis "The composition kernel of the Eutopia harness"
    #:description
    "Contexts, effects, dependencies and lifecycle: what a component is, how one is activated,
@@ -195,8 +197,8 @@ and the rules a write to a context obeys.  It knows nothing about any applicatio
               #:name "eutopia-core"
    #:version "0.1.0"
               #:repo "eutopia"
-              #:commit "4ea5ed5492e5871a53993dcc2ed3f4eddd88c7a9"
-              #:hash "05sbn3w2vd5hw51dgmddygcdvjw1ffpppr1p4z7ppxjv6y591fd4"
+              #:commit "c4529d87dfb0979428dfb086edc1ef8efc20d579"
+              #:hash "0c20vrwyva2r1lply6pa6swdsdy2q38rs3ck95g4zn08wpyk8sb6"
               #:inputs (list eutopia-cordis guile-json-4)
               #:synopsis "The core library of the Eutopia harness"
               #:description
@@ -209,8 +211,8 @@ loader, composition, assembly, agent, model, session and the rest of the core.")
    #:name "eutopia-context"
    #:version "0.1.0"
    #:repo "eutopia-context"
-   #:commit "edcbf8d445a08498347cd48eb697723d50234fcd"
-   #:hash "1254hjjbgap518b4nfl7cblnvxjf87d67qgbyrzr33ssyyyqhrrn"
+   #:commit "f590f25f52531ace3740410f6b8e3aca733c7e43"
+   #:hash "0w0cwy0l0a4370ndgw55qj7cly7q6ghfn6mz3cfwim6j66nyn2f4"
    #:inputs (list eutopia-core eutopia-cordis)
    #:synopsis "Keeping a conversation inside the model's window"
    #:description
@@ -222,8 +224,8 @@ compaction that replaces a range of the surface with something readable back."))
    #:name "eutopia-execution"
    #:version "0.1.0"
    #:repo "eutopia-execution"
-   #:commit "0c8d7c4a1d649f42e836f9e99c6b473ca9f8c89a"
-   #:hash "0bjmmv6d500y4rkf49mvvrc0q17na651di63vd4ydg0mxjvvr5f5"
+   #:commit "8d1f4c79cdcab9cf650d12ce063c53d895eabc6a"
+   #:hash "13n9f9d94fglj1khxv0qdlga2fcbsca93h94a59by8q1sj5br4sx"
    #:inputs (list eutopia-core eutopia-cordis)
    #:synopsis "Starting a program, confining it, and deciding whether it may run"
    #:description
@@ -235,8 +237,8 @@ an operation is permitted at all, and owning what the harness carries out with."
    #:name "eutopia-tools"
    #:version "0.1.0"
    #:repo "eutopia-tools"
-   #:commit "62ab00bb37c2a3cfa62e692143509ce313c1e3ff"
-   #:hash "06bkqzrfk26pc9q7zx7b05ny1k0mqir789s6bn5p7s2h3gpkzh14"
+   #:commit "0a97d8f53769b54f2211b5d7fd5e354e399a540b"
+   #:hash "0rln8a9ajxi47pn01hfxmmjv2g35czmaqbf3498m6w1fyvc434p2"
    #:inputs (list eutopia-core eutopia-cordis)
    #:synopsis "What a model can call, and how a call reaches a capability"
    #:description
@@ -248,8 +250,8 @@ has — each declared, offered, called and returned through one vocabulary."))
    #:name "eutopia-security"
    #:version "0.1.0"
    #:repo "eutopia-security"
-   #:commit "3dd3fd4db3b8bbc6b1626048f53be6d7f2622fea"
-   #:hash "0wsqy49qa1nl43phq757xg932v95ysnb9f7qwfgc5zbiiwhpjva6"
+   #:commit "cce75902bafcb3632db1878f2928ddf35588b8b3"
+   #:hash "0q3ka1mrcijaihlzjpqpjwpg4h5nm9x6mxzbhlkzvk9pmaizhqi8"
    #:inputs (list eutopia-core eutopia-cordis)
    #:synopsis "Who reaches an instance, and what the harness carries out with"
    #:description
@@ -275,14 +277,40 @@ names, so a principle written for one host is one the others can deliver."))
    #:name "eutopia-rsi"
    #:version "0.1.0"
    #:repo "eutopia-rsi"
-   #:commit "5a4e04958857aaea1beb6e98ad0645d59c56fa7a"
-   #:hash "0cb014r3qkzwbr9m0i3fqp7grg3sih9qd7m4i2ki05cjdgaim3vw"
+   #:commit "9c1c705f2a38289e92553f1999b0d4abd0e9104f"
+   #:hash "02r8z5l33rjk9pwaaqngml09lm1w0gh43qgdr5i48as6ppbfdf42"
    #:synopsis "Observation, thresholds and a verdict, with the judge outside"
    #:description
    "What an instance records about its own failures, when a signature has crossed enough to
 warrant a change, and what a change was judged to have done.  The judge that decides is a
 separate process with its own source, credentials and namespace; this package ships the
 machinery and the rule, not the judge's program, which the deployer installs."))
+
+(define-public eutopia-agency
+  (eutopia-package
+   #:name "eutopia-agency"
+   #:version "0.1.0"
+   #:repo "eutopia-agency"
+   #:commit "3840f1653411c0061719f73e679e5ec31d6ce926"
+   #:hash "0rb5986vsxkzic70di7jvjfkpbfa8r17hg1bnfmq4xnm5c8190sm"
+   #:inputs (list eutopia-core eutopia-cordis)
+   #:synopsis "The peripheral capabilities a complete agent carries"
+   #:description
+   "A goal that advances across rounds, recorded in its session.  The harness runs without it:
+an instance that names no goal tracks none."))
+
+(define-public eutopia-storage
+  (eutopia-package
+   #:name "eutopia-storage"
+   #:version "0.1.0"
+   #:repo "eutopia-storage"
+   #:commit "237c1888639cccc681d7a904c030ff670a265569"
+   #:hash "1kp3syavr6w51wr1z9k5djy0bcwq371lixd8mipxmbd7c768b1qx"
+   #:inputs (list eutopia-core eutopia-cordis)
+   #:synopsis "Where state outlives the call that made it"
+   #:description
+   "A named root a session operates in, a value too large for the context spilled to a
+locator, an attachment carried as a reference, and the registry those are stored through."))
 
 (define-public eutopia-cli
   (package
@@ -291,8 +319,8 @@ machinery and the rule, not the judge's program, which the deployer installs."))
       #:name "eutopia-cli"
    #:version "0.1.0"
       #:repo "eutopia-cli"
-      #:commit "a799c5f095b5725dc078da8a8d8a652fccd4c21f"
-      #:hash "1jy2qfpd6msijimdlkc1kfqv2kvlkmd9qx0l621szr0517yz7p4x"
+      #:commit "d8ba03fb396dfd849d65a3d69af8d2b818c1e1bc"
+      #:hash "06dzgsmxrga5ckzvb17cd9qx6zf4v30hsjdgp4ds44vp6j78sgjs"
       #:inputs (list eutopia-core eutopia-cordis guile-json-4)
       #:script-inputs (list eutopia-context eutopia-execution
                            eutopia-tools eutopia-security)
@@ -409,8 +437,8 @@ and this wires it to a terminal."))
    #:name "eutopia-protocol"
    #:version "0.1.0"
    #:repo "eutopia-protocol"
-   #:commit "01610b3dbee31e4d332b696ce75e05098ffb7502"
-   #:hash "1d9b6fhq204zcj6sbykyqs2snjbdj2mdk9rnssbikdqzbidrvsxs"
+   #:commit "c476d51e0cebfe9a9c32878605f3c8c5e0175e13"
+   #:hash "14s6ydbkizkmxkfvr88f75j3mzh49wrlziq0n1h9mprjszx8r3i0"
    #:inputs (list eutopia-core eutopia-cordis guile-json-4)
    #:synopsis "The harness's outward interface: a host, and the adapters that speak protocols"
    #:description
@@ -423,8 +451,8 @@ those operations; and the bundle an ACP deployment assembles."))
    #:name "eutopia-delegation"
    #:version "0.1.0"
    #:repo "eutopia-delegation"
-   #:commit "2d960f272e5c184da450b8915c9d6301c5108ad4"
-   #:hash "1k1wxv31hpdjcywqfzmrdmw92rfhns31l6fnkdiiz08jcg724hfr"
+   #:commit "7e692a394ac4f65e50f090757979767d0d7200dd"
+   #:hash "15y009fxr3jvarwhsb4r8ydf25vsqcpyhv9a4nim3agh2m4yfv3a"
    #:inputs (list eutopia-core eutopia-cordis)
    #:synopsis "Which instances exist, and what each is for"
    #:description
@@ -440,7 +468,8 @@ nothing else: reaching an endpoint is the protocol's work and permission is anot
     (arguments '(#:builder (begin (mkdir %output) #t)))
     (propagated-inputs
      (list eutopia-cli eutopia-context eutopia-execution eutopia-tools eutopia-security
-           eutopia-norma eutopia-rsi eutopia-protocol eutopia-delegation))
+           eutopia-norma eutopia-rsi eutopia-protocol eutopia-delegation
+           eutopia-agency eutopia-storage))
     (synopsis "The Eutopia agent harness")
     (description
       "The Eutopia agent harness, installed as one: the command-line shell,
