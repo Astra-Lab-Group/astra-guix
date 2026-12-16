@@ -30,6 +30,16 @@ in `git log`.
    checkout is the whole development loop; there is no second one.
 4. **`master` is the release branch.** Do not push to it directly from a working
    tree that has not been built.
+5. **Merging: fast-forward only, and no pull-request merge button.** `master`
+   takes fast-forward merges only — never a merge commit. `guix pull` verifies
+   a GPG signature on *every* commit between the channel's introduction and
+   its pin, and the forge's merge button produces a commit signed by the forge
+   (not an authorized key) while its rebase / squash options produce an
+   unsigned commit; every one of those paths aborts the pull with
+   `commit <sha> lacks a signature`. Review happens before the merge, on the
+   branch itself; the branch is then rebased onto `master` and pushed with a
+   fast-forward. A PR, if opened at all, is a discussion record and is never
+   merged through the UI.
 5. **No host, no credential, no private domain.** A definition that carries one
    cannot be published; the repository is public from its first commit.
 6. **`guix lint` is part of the gate**, not a suggestion: synopsis and
