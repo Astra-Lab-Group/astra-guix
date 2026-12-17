@@ -198,8 +198,8 @@ and the rules a write to a context obeys.  It knows nothing about any applicatio
               #:name "eutopia-core"
    #:version "0.1.0"
               #:repo "eutopia"
-              #:commit "22c579733a4839368ffcde81f7526ad8e2f42aef"
-              #:hash "1zi5wa5iv5a75ca6nilidkg2af7l39wjmlzwnpwcs7vkkxf1q2qp"
+              #:commit "19935ac4767adc306d03977dca4c0da99b5b457c"
+              #:hash "0i9bbvgrr1nqank8kwmbyvxpl0xqxdn4mmmlknip7hny3hxxylml"
               #:inputs (list eutopia-cordis guile-json-4)
               #:synopsis "The core library of the Eutopia harness"
               #:description
@@ -313,6 +313,55 @@ an instance that names no goal tracks none."))
    "A named root a session operates in, a value too large for the context spilled to a
 locator, an attachment carried as a reference, and the registry those are stored through."))
 
+(define-public eutopia-protocol
+  (eutopia-package
+   #:name "eutopia-protocol"
+   #:version "0.1.0"
+   #:repo "eutopia-protocol"
+   #:commit "47a9aed8458a42abcfc2a0327777e1f1d88c7c75"
+   #:hash "0j9qi4l512ikgf9kz60q714lanldxapp16aphd7g8h419v6r7yka"
+   #:inputs (list eutopia-core eutopia-cordis guile-json-4)
+   #:synopsis "The harness's outward interface: a host, and the adapters that speak protocols"
+   #:description
+   "A mapping from an external identifier to a session, kept outside the upstream session
+schema, with the operations a protocol needs; the ACP and A2A adapters that translate onto
+those operations; and the bundle an ACP deployment assembles."))
+
+(define-public eutopia-extensions
+  (eutopia-package
+   #:name "eutopia-extensions"
+   #:version "0.1.0"
+   #:repo "eutopia-extensions"
+   #:commit "ce57f2c208c6e746b2e8f72211cdf3d6793e29b1"
+   #:hash "1ymah8y2hp8fbhsqz3bpdahfa1ninhj4ankrpx4qx3x1rky67vfp"
+   #:inputs (list eutopia-core eutopia-cordis)
+   #:synopsis "The Eutopia harness's capability layer"
+   #:description
+   "The seven components a complete agent has \u2014 ptc, workflow, mcp, lsp, schedule, command and
+telemetry. The layer is necessary rather than optional; what is genuinely optional arrives as a
+plugin, published by whoever wrote it."))
+
+(define-public eutopia-delegation
+  (eutopia-package
+   #:name "eutopia-delegation"
+   #:version "0.1.0"
+   #:repo "eutopia-delegation"
+   #:commit "393ef4c70dd4e058348c174f4d6da39765b6de40"
+   #:hash "1z039p928dqqjbnjmrhxsm9fnj30gzq0sgwgzynxn8pmx0bcj2pm"
+   #:inputs (list eutopia-core eutopia-cordis)
+   #:synopsis "Which instances exist, and what each is for"
+   #:description
+   "A registry of instances carrying a name, an endpoint and a role. It answers lookups and
+nothing else: reaching an endpoint is the protocol's work and permission is another component's."))
+
+;; The packages that ship the harness's component modules. One list: the product's
+;; propagated inputs and the program's build-time inputs are both this list, so a component
+;; added to the release is added once, and the executable cannot fall behind the product.
+(define %eutopia-component-packages
+  (list eutopia-core eutopia-cordis eutopia-context eutopia-execution eutopia-tools
+        eutopia-security eutopia-norma eutopia-rsi eutopia-agency eutopia-storage
+        eutopia-protocol eutopia-extensions eutopia-delegation))
+
 (define-public eutopia-cli
   (package
     (inherit
@@ -323,8 +372,7 @@ locator, an attachment carried as a reference, and the registry those are stored
       #:commit "20d3ea42416f2c27100b28a4720eea89eb845455"
       #:hash "0fspj2bicw73gnx9wwa7l2iwdgdf3gqz4fa6n6i34cza8614sh87"
       #:inputs (list eutopia-core eutopia-cordis guile-json-4)
-      #:script-inputs (list eutopia-context eutopia-execution
-                           eutopia-tools eutopia-security)
+      #:script-inputs %eutopia-component-packages
       #:synopsis "One task, one run, one output"
       #:description
       "The command-line shell for the Eutopia harness: it takes a task, runs it against an
@@ -368,10 +416,18 @@ and this wires it to a terminal."))
                           (guile (assoc-ref inputs "guile"))
                           (bin (string-append out "/bin"))
                           (program (string-append bin "/eutopia"))
-                          (deps '("eutopia-core" "eutopia-cordis"
-                                  "eutopia-context" "eutopia-execution"
-                                  "eutopia-tools" "eutopia-security"
-                                  "guile-json")))
+                          ;; Every input that ships Guile modules: the directories come
+                          ;; from the inputs the build was given, not from a name list
+                          ;; that can fall behind the product.
+                          (dirs (let loop ((inputs (acons "out" out inputs))
+                                           (acc '()))
+                                  (cond ((null? inputs) (reverse acc))
+                                        ((let ((dir (cdar inputs)))
+                                           (and dir
+                                                (file-exists?
+                                                 (string-append dir "/share/guile/site/3.0"))))
+                                         (loop (cdr inputs) (cons (cdar inputs) acc)))
+                                        (else (loop (cdr inputs) acc))))))
                      ;; The build environment carries neither srfi-1 nor ice-9 string-fun;
                      ;; joining a list is three lines, so it is written here rather than
                      ;; imported.
@@ -389,30 +445,17 @@ and this wires it to a terminal."))
                          ;; change nothing. The list itself is what the
                          ;; module system consults.
                          (format port "(set! %load-path (append '~s %load-path))~%"
-                                 (apply append
-                                        (map (lambda (dir)
-                                               (if dir
-                                                   (list (string-append
-                                                          dir "/share/guile/site/3.0"))
-                                                   '()))
-                                             (cons (assoc-ref outputs "out")
-                                                   (map (lambda (d) (assoc-ref inputs d))
-                                                        deps)))))
+                                 (map (lambda (dir)
+                                        (string-append dir "/share/guile/site/3.0"))
+                                      dirs))
                          (format port
                                  (string-append
                                   "(set! %load-compiled-path"
                                   " (append '~s %load-compiled-path))~%")
-                                 (apply append
-                                        (map (lambda (dir)
-                                               (if dir
-                                                   (list
-                                                    (string-append
-                                                     dir
-                                                     "/lib/guile/3.0/site-ccache"))
-                                                   '()))
-                                             (cons (assoc-ref outputs "out")
-                                                   (map (lambda (d) (assoc-ref inputs d))
-                                                        deps)))))
+                                 (map (lambda (dir)
+                                        (string-append
+                                         dir "/lib/guile/3.0/site-ccache"))
+                                      dirs))
                          (display
                           (string-append
                            "(use-modules (ice-9 match) (srfi srfi-1)"
@@ -433,46 +476,6 @@ and this wires it to a terminal."))
 ;; it — so installing it installs the shell, the tool surface, the execution layer, the
 ;; credentials and the context machinery together, each at the commit this channel pins.
 
-(define-public eutopia-protocol
-  (eutopia-package
-   #:name "eutopia-protocol"
-   #:version "0.1.0"
-   #:repo "eutopia-protocol"
-   #:commit "47a9aed8458a42abcfc2a0327777e1f1d88c7c75"
-   #:hash "0j9qi4l512ikgf9kz60q714lanldxapp16aphd7g8h419v6r7yka"
-   #:inputs (list eutopia-core eutopia-cordis guile-json-4)
-   #:synopsis "The harness's outward interface: a host, and the adapters that speak protocols"
-   #:description
-   "A mapping from an external identifier to a session, kept outside the upstream session
-schema, with the operations a protocol needs; the ACP and A2A adapters that translate onto
-those operations; and the bundle an ACP deployment assembles."))
-
-(define-public eutopia-extensions
-  (eutopia-package
-   #:name "eutopia-extensions"
-   #:version "0.1.0"
-   #:repo "eutopia-extensions"
-   #:commit "ce57f2c208c6e746b2e8f72211cdf3d6793e29b1"
-   #:hash "1ymah8y2hp8fbhsqz3bpdahfa1ninhj4ankrpx4qx3x1rky67vfp"
-   #:inputs (list eutopia-core eutopia-cordis)
-   #:synopsis "The Eutopia harness's capability layer"
-   #:description
-   "The seven components a complete agent has \u2014 ptc, workflow, mcp, lsp, schedule, command and
-telemetry. The layer is necessary rather than optional; what is genuinely optional arrives as a
-plugin, published by whoever wrote it."))
-
-(define-public eutopia-delegation
-  (eutopia-package
-   #:name "eutopia-delegation"
-   #:version "0.1.0"
-   #:repo "eutopia-delegation"
-   #:commit "393ef4c70dd4e058348c174f4d6da39765b6de40"
-   #:hash "1z039p928dqqjbnjmrhxsm9fnj30gzq0sgwgzynxn8pmx0bcj2pm"
-   #:inputs (list eutopia-core eutopia-cordis)
-   #:synopsis "Which instances exist, and what each is for"
-   #:description
-   "A registry of instances carrying a name, an endpoint and a role. It answers lookups and
-nothing else: reaching an endpoint is the protocol's work and permission is another component's."))
 
 (define-public eutopia
   (package
@@ -481,10 +484,9 @@ nothing else: reaching an endpoint is the protocol's work and permission is anot
     (source #f)
     (build-system trivial-build-system)
     (arguments '(#:builder (begin (mkdir %output) #t)))
-    (propagated-inputs
-     (list eutopia-cli eutopia-context eutopia-execution eutopia-tools eutopia-security
-           eutopia-norma eutopia-rsi eutopia-protocol eutopia-delegation eutopia-extensions
-           eutopia-agency eutopia-storage))
+    ;; The program, and every package that ships a component module: the same list the
+    ;; program's build-time inputs come from.
+    (propagated-inputs (cons eutopia-cli %eutopia-component-packages))
     (synopsis "The Eutopia agent harness")
     (description
       "The Eutopia agent harness, installed as one: the command-line shell,
