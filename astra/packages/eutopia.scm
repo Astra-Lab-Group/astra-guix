@@ -19,6 +19,7 @@
   #:export (eutopia
             eutopia-protocol
             eutopia-delegation
+            eutopia-extensions
             eutopia-cordis
             eutopia-context
             eutopia-execution
@@ -30,7 +31,7 @@
             eutopia-storage
             eutopia-cli))
 
-(define %eutopia-release "0.4.0")
+(define %eutopia-release "0.5.0")
 
 ;; assembly.md §Resolution: a tag or commit row is checked against "evidence recorded with
 ;; the package when it was built — the commit it came from, and the tags that point at
@@ -197,8 +198,8 @@ and the rules a write to a context obeys.  It knows nothing about any applicatio
               #:name "eutopia-core"
    #:version "0.1.0"
               #:repo "eutopia"
-              #:commit "a1edb827d7596bb428fb1acb0c5e29be63017ec6"
-              #:hash "040z79rgqwfvcp50kf84qx5glk45mvwaik49z0bc7fb01dnmgs1z"
+              #:commit "4b5b4a0b8e4d3a54834893a7bc1d30de9c524b4a"
+              #:hash "0jqfag5492qxxydw0d93pr7w26lbzyb0gzhlvn7nvq1b5sdwz723"
               #:inputs (list eutopia-cordis guile-json-4)
               #:synopsis "The core library of the Eutopia harness"
               #:description
@@ -437,14 +438,28 @@ and this wires it to a terminal."))
    #:name "eutopia-protocol"
    #:version "0.1.0"
    #:repo "eutopia-protocol"
-   #:commit "1965eceb584234b56b11f23ae502bf8c877ae9ef"
-   #:hash "0889r1bxjypqqjjd2520a8dgdnz6a2g5qzi76b1l7w5rjpkz78bq"
+   #:commit "47a9aed8458a42abcfc2a0327777e1f1d88c7c75"
+   #:hash "0j9qi4l512ikgf9kz60q714lanldxapp16aphd7g8h419v6r7yka"
    #:inputs (list eutopia-core eutopia-cordis guile-json-4)
    #:synopsis "The harness's outward interface: a host, and the adapters that speak protocols"
    #:description
    "A mapping from an external identifier to a session, kept outside the upstream session
 schema, with the operations a protocol needs; the ACP and A2A adapters that translate onto
 those operations; and the bundle an ACP deployment assembles."))
+
+(define-public eutopia-extensions
+  (eutopia-package
+   #:name "eutopia-extensions"
+   #:version "0.1.0"
+   #:repo "eutopia-extensions"
+   #:commit "ce57f2c208c6e746b2e8f72211cdf3d6793e29b1"
+   #:hash "1ymah8y2hp8fbhsqz3bpdahfa1ninhj4ankrpx4qx3x1rky67vfp"
+   #:inputs (list eutopia-core eutopia-cordis)
+   #:synopsis "The Eutopia harness's capability layer"
+   #:description
+   "The seven components a complete agent has \u2014 ptc, workflow, mcp, lsp, schedule, command and
+telemetry. The layer is necessary rather than optional; what is genuinely optional arrives as a
+plugin, published by whoever wrote it."))
 
 (define-public eutopia-delegation
   (eutopia-package
@@ -468,7 +483,7 @@ nothing else: reaching an endpoint is the protocol's work and permission is anot
     (arguments '(#:builder (begin (mkdir %output) #t)))
     (propagated-inputs
      (list eutopia-cli eutopia-context eutopia-execution eutopia-tools eutopia-security
-           eutopia-norma eutopia-rsi eutopia-protocol eutopia-delegation
+           eutopia-norma eutopia-rsi eutopia-protocol eutopia-delegation eutopia-extensions
            eutopia-agency eutopia-storage))
     (synopsis "The Eutopia agent harness")
     (description
