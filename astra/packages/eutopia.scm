@@ -198,8 +198,8 @@ and the rules a write to a context obeys.  It knows nothing about any applicatio
               #:name "eutopia-core"
    #:version "0.1.0"
               #:repo "eutopia"
-              #:commit "5a72aa6949dff91e991c456818433ac9e489e5b1"
-              #:hash "19n1wq9rfadh34v1ain8al4lja2rkgc7zbqpp7yyhm193zfganx7"
+              #:commit "f92bf01a95c57d8ce3bbd64102386a1f25604771"
+              #:hash "10828jbs78zslv4mfzsipf3wm3kk81m8g61vx4dc0dgia5634bg8"
               #:inputs (list eutopia-cordis guile-json-4)
               #:synopsis "The core library of the Eutopia harness"
               #:description
@@ -318,8 +318,8 @@ locator, an attachment carried as a reference, and the registry those are stored
    #:name "eutopia-protocol"
    #:version "0.1.0"
    #:repo "eutopia-protocol"
-   #:commit "47a9aed8458a42abcfc2a0327777e1f1d88c7c75"
-   #:hash "0j9qi4l512ikgf9kz60q714lanldxapp16aphd7g8h419v6r7yka"
+   #:commit "d49f4331998ce83c783fd9a997959a0bbb471981"
+   #:hash "1isggj0cp9nqsin4d4ixyav7q0br8vq7w9aahsh6kvsr1a37c2vx"
    #:inputs (list eutopia-core eutopia-cordis guile-json-4)
    #:synopsis "The harness's outward interface: a host, and the adapters that speak protocols"
    #:description
@@ -369,8 +369,8 @@ nothing else: reaching an endpoint is the protocol's work and permission is anot
       #:name "eutopia-cli"
    #:version "0.1.0"
       #:repo "eutopia-cli"
-      #:commit "20d3ea42416f2c27100b28a4720eea89eb845455"
-      #:hash "0fspj2bicw73gnx9wwa7l2iwdgdf3gqz4fa6n6i34cza8614sh87"
+      #:commit "69ad358d60527df3e7890831093fca50df66d6cc"
+      #:hash "0gxgiddxq65crz5i5cqya2602s2j437i8imfc1m1g65aay36yydr"
       #:inputs (list eutopia-core eutopia-cordis guile-json-4)
       #:script-inputs %eutopia-component-packages
       #:synopsis "One task, one run, one output"
@@ -460,14 +460,21 @@ and this wires it to a terminal."))
                           (string-append
                            "(use-modules (ice-9 match) (srfi srfi-1)"
                            " (eutopia program) (eutopia cli))\n"
-                           "(match (command-line)\n"
-                           "  ((_ \"--instance\" path task ...)\n"
-                           "   (exit (cli-main (list \"--instance\" path"
-                           " (string-join task \" \")) #:boot boot)))\n"
-                           "  ((_ rest ...)\n"
-                           "   (format (current-error-port)"
-                           " \"usage: eutopia --instance PATH TASK\\n\")\n"
-                           "   (exit 2)))\n")
+                           ";; The arguments are the shell's to read: a task is a one-shot run,\n"
+                           ";; and no task asks the deployment which surface it declares.\n"
+                           "(catch #t\n"
+                           "  (lambda () (exit (cli-main (cdr (command-line))\n"
+                           "                             #:boot boot #:serve boot-serve)))\n"
+                           "  (lambda (key . args)\n"
+                           "    (cond\n"
+                           "      ((eq? key 'quit) (apply values args))\n"
+                           "      ((memq key '(cli-no-instance cli-unknown-argument))\n"
+                           "       (format (current-error-port)\n"
+                           "               \"usage: eutopia --instance PATH [TASK ...]\\n\")\n"
+                           "       (exit 2))\n"
+                           "      (else\n"
+                           "       (format (current-error-port) \"eutopia: ~a ~s\\n\" key args)\n"
+                           "       (exit 1)))))\n")
                           port)))
                      (chmod program #o755)))))))))
 
