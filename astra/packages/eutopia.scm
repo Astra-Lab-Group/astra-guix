@@ -198,8 +198,8 @@ and the rules a write to a context obeys.  It knows nothing about any applicatio
               #:name "eutopia-core"
    #:version "0.1.0"
               #:repo "eutopia"
-              #:commit "857e4a9f66cedd137926f83a0194ec340c47a616"
-              #:hash "0bngggclzjfw4zsfz63s385g7c8ig15vny8hhal83nc1sw95qv5b"
+              #:commit "1df5e41999eb1b6b34a6ab5034e2e08cd2d6b4f5"
+              #:hash "1f0zk8sglx1xr84k8m2y3v6iwd8vhgma8n2iqlq365hg7rzy9ld4"
               #:inputs (list eutopia-cordis guile-json-4)
               #:synopsis "The core library of the Eutopia harness"
               #:description
@@ -318,8 +318,8 @@ locator, an attachment carried as a reference, and the registry those are stored
    #:name "eutopia-protocol"
    #:version "0.1.0"
    #:repo "eutopia-protocol"
-   #:commit "0a4af799744b73cd42ebaea7ca714ea544a3f39f"
-   #:hash "0ffil2d28xxv26vvvc18avsvq5k081bzrwn6kayi1h3v2hyhfsqa"
+   #:commit "aeaf8f0bbf9dfc33e3bd499d51ac740f698421f4"
+   #:hash "1jm20hk92l04jmyiv3vrfpiygnqsh8vaa549ja18sayc247ydp9b"
    #:inputs (list eutopia-core eutopia-cordis guile-json-4)
    #:synopsis "The harness's outward interface: a host, and the adapters that speak protocols"
    #:description
@@ -369,8 +369,8 @@ nothing else: reaching an endpoint is the protocol's work and permission is anot
       #:name "eutopia-cli"
    #:version "0.1.0"
       #:repo "eutopia-cli"
-      #:commit "69ad358d60527df3e7890831093fca50df66d6cc"
-      #:hash "0gxgiddxq65crz5i5cqya2602s2j437i8imfc1m1g65aay36yydr"
+      #:commit "86d89582fccaa34b9621e0cf9e02330ea9bf8b58"
+      #:hash "11jrday7d2pc80v35lcib4xlrwwjdgark5sqqjmrg01blw90dkjb"
       #:inputs (list eutopia-core eutopia-cordis guile-json-4)
       #:script-inputs %eutopia-component-packages
       #:synopsis "One task, one run, one output"
