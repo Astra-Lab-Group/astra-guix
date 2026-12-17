@@ -198,8 +198,8 @@ and the rules a write to a context obeys.  It knows nothing about any applicatio
               #:name "eutopia-core"
    #:version "0.1.0"
               #:repo "eutopia"
-              #:commit "f60f1bd669acad868d01a02d55434d5f311cdef9"
-              #:hash "0hx4w6aspqk1f5gcqgxb1lrpq1rpja8zcaa0d5kc8vxwafda39rx"
+              #:commit "ea3499b017ea5e48ac3d819de662377199c966f4"
+              #:hash "13jqxk61zndi67rik65xwa3kcdfmmj4hb3xh0s0fvqi1k8829vh2"
               #:inputs (list eutopia-cordis guile-json-4)
               #:synopsis "The core library of the Eutopia harness"
               #:description
@@ -318,8 +318,8 @@ locator, an attachment carried as a reference, and the registry those are stored
    #:name "eutopia-protocol"
    #:version "0.1.0"
    #:repo "eutopia-protocol"
-   #:commit "d49f4331998ce83c783fd9a997959a0bbb471981"
-   #:hash "1isggj0cp9nqsin4d4ixyav7q0br8vq7w9aahsh6kvsr1a37c2vx"
+   #:commit "0a4af799744b73cd42ebaea7ca714ea544a3f39f"
+   #:hash "0ffil2d28xxv26vvvc18avsvq5k081bzrwn6kayi1h3v2hyhfsqa"
    #:inputs (list eutopia-core eutopia-cordis guile-json-4)
    #:synopsis "The harness's outward interface: a host, and the adapters that speak protocols"
    #:description
