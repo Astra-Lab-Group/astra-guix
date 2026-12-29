@@ -113,6 +113,7 @@ packaging to drift between lines."
                  (tar-bin #$(file-append tar "/bin/tar"))
                  (gzip-bin #$(file-append gzip "/bin/gzip"))
                  (bash-bin #$(file-append bash-minimal "/bin/bash"))
+                 (loader #$(file-append glibc "/lib/ld-linux-x86-64.so.2"))
                  ;; gcc's lib OUTPUT, declared as an input below and read back
                  ;; by name. `(file-append gcc "lib")` is not the way: it
                  ;; concatenates rather than selecting the output, yielding a
@@ -168,13 +169,21 @@ packaging to drift between lines."
                                    (string-append out "/lib/" name)))
                       '("libatomic.so.1" "libstdc++.so.6" "libgcc_s.so.1"))
             (mkdir-p (string-append out "/bin"))
+            ;; The ELF's own interpreter is `/lib64/ld-linux-x86-64.so.2' — a path
+            ;; every Guix System and every openSUSE host carries and no build
+            ;; sandbox does, so the bare binary starts there with `required file
+            ;; not found'. Running it through the store's loader says the same
+            ;; thing without touching the ELF: patchelf would fix PT_INTERP
+            ;; directly and is measured above to SIGSEGV this binary, while the
+            ;; loader leaves it alone. `argv[0]' and `/proc/self/exe' both stay
+            ;; the binary's own path, which is what `dist/' is resolved from.
             (call-with-output-file (string-append out "/bin/pnpm")
               (lambda (port)
                 (display (string-append
                           "#!" bash-bin "\n"
                           "export LD_LIBRARY_PATH=\"" out "/lib"
                           "${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\n"
-                          "exec \"" out "/pnpm\" \"$@\"\n")
+                          "exec \"" loader "\" \"" out "/pnpm\" \"$@\"\n")
                          port)))
             (chmod (string-append out "/bin/pnpm") #o555)))))
     (native-inputs (list tar gzip bash-minimal (list gcc "lib")))
