@@ -198,8 +198,8 @@ and the rules a write to a context obeys.  It knows nothing about any applicatio
               #:name "eutopia-core"
    #:version "0.1.0"
               #:repo "eutopia"
-              #:commit "fbadd030ddddd146cdf5f62d624c5b62e026d403"
-              #:hash "17zjmdpk352pqymjh3zajchmlkwj4pwzlh7zjih8kidbbrq19kh8"
+              #:commit "e002621de17654f34c4ae87b117c587c1556068f"
+              #:hash "1hi1wzqz7a1jg750iq4894c9lw2zsyl5gmssr62376jcgm03phq8"
               #:inputs (list eutopia-cordis guile-json-4)
               #:synopsis "The core library of the Eutopia harness"
               #:description
@@ -225,8 +225,8 @@ compaction that replaces a range of the surface with something readable back."))
    #:name "eutopia-execution"
    #:version "0.1.0"
    #:repo "eutopia-execution"
-   #:commit "34c61d37e175c8a54447d6072f5de1a9530b266d"
-   #:hash "0mhnlszk00xsinv5jjcpwg7ikrv1akh7scrfa5365755draafq7i"
+   #:commit "5d0bfa790d5614452e8a013128317afa1d5d5ebc"
+   #:hash "082sc3br6haxc00z3j5s83i80746axvbfgkjhd626vl7mm06xnr0"
    #:inputs (list eutopia-core eutopia-cordis)
    #:synopsis "Starting a program, confining it, and deciding whether it may run"
    #:description
@@ -238,8 +238,8 @@ an operation is permitted at all, and owning what the harness carries out with."
    #:name "eutopia-tools"
    #:version "0.1.0"
    #:repo "eutopia-tools"
-   #:commit "927295f54adaebe4e9ac2e6325239352b422a633"
-   #:hash "1wl6jz5c4xnifxfm0xkp83pbawhl08nl2dsvs3pyr38hcfbaf83p"
+   #:commit "288cc3370c46ae9d1ce47bcc2309314459ae6c04"
+   #:hash "0bh5pdzlxim8ssxyh7vy2cmz8m1h18q562f89bw2glwgi4mzbfzy"
    #:inputs (list eutopia-core eutopia-cordis)
    #:synopsis "What a model can call, and how a call reaches a capability"
    #:description
