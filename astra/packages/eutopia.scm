@@ -10,13 +10,24 @@
 
 (define-module (astra packages eutopia)
   #:use-module (guix packages)
-  #:use-module (guix download)
   #:use-module (guix gexp)
+  #:use-module (guix base32)
+  #:use-module (guix download)
+  #:use-module (guix monads)
+  #:use-module (guix modules)
+  #:use-module (guix store)
   #:use-module (guix build-system guile)
   #:use-module (guix build-system trivial)
   #:use-module (gnu packages guile)
+  #:use-module (gnu packages bash)
+  #:use-module (gnu packages base)
+  #:use-module (gnu packages compression)
+  #:use-module (gnu packages node)
+  #:use-module (astra packages pnpm)
   #:use-module ((guix licenses) #:prefix license:)
   #:export (eutopia
+            eutopia-webui
+            eutopia-ui-server
             eutopia-protocol
             eutopia-delegation
             eutopia-extensions
@@ -483,6 +494,241 @@ and this wires it to a terminal."))
 ;; it — so installing it installs the shell, the tool surface, the execution layer, the
 ;; credentials and the context machinery together, each at the commit this channel pins.
 
+
+;; ---------------------------------------------------------------------------
+;; The interface: the page a browser loads, and the process that serves it.
+;; ---------------------------------------------------------------------------
+;;
+;; Neither is a component of the harness — the interface server is a process of its own
+;; that spawns the harness and speaks the protocol to it (interface.md §The process
+;; model) — so neither is a row of the bundle.  They are packages for the reason any
+;; package is one: a deployment installs them.
+
+;; The WebUI's dependencies are not in upstream Guix: react, vite and the tabler icons
+;; are all absent, and `node-build-system` installs with `npm --offline`, so it cannot
+;; fetch them either.  A fixed-output derivation is the one build with network access,
+;; so the dependencies are fetched there — under the lockfile the repository pins — and
+;; the package builds offline from the result.
+;;
+;; The output is the checkout with `node_modules` beside it, hashed as a directory: a
+;; NAR carries no timestamp and no owner, so two builds differ only if the content
+;; does.  pnpm's record of where it installed from is deleted — it names the build
+;; machine — and HOME is redirected into the build directory so nothing else can.
+(define* (pnpm-source-fetch uri hash-algo hash
+                            #:optional name
+                            #:key (system (%current-system))
+                            (guile (default-guile))
+                            (node node) (pnpm pnpm-12.16)
+                            (bash bash-minimal))
+  ;; URI is a pair: the checkout's archive URL, and the hash of that archive.  A
+  ;; fetch method must be handed a hash before it may fetch anything, and keeping
+  ;; the two together means a commit that moves takes its hash with it.
+  (let ((url (car uri))
+        (archive-hash (nix-base32-string->bytevector (cdr uri))))
+    (mlet %store-monad ((archive (url-fetch url 'sha256 archive-hash
+                                            #:system system))
+                        (guile* (package->derivation guile system)))
+      (gexp->derivation
+       (or name "eutopia-webui-source")
+       ;; The build script runs with Guile alone unless the modules it names are
+       ;; copied into the derivation: `(guix build utils)' is Guix's, not Guile's.
+       (with-imported-modules (source-module-closure '((guix build utils)))
+         #~(begin
+             (use-modules (guix build utils) (ice-9 ftw) (srfi srfi-1))
+             (let ((work (string-append (getcwd) "/work")))
+               (mkdir work)
+               (chdir work)
+               (setenv "PATH" (string-append #$gzip "/bin:" #$node "/bin:"
+                                             (getenv "PATH")))
+               (setenv "HOME" work)
+               (setenv "XDG_CACHE_HOME" (string-append work "/cache"))
+               (setenv "XDG_DATA_HOME" (string-append work "/data"))
+               (setenv "XDG_CONFIG_HOME" (string-append work "/config"))
+               ;; The archive comes from Guix's own downloader, so the only thing this
+               ;; build fetches is what the lockfile pins — and node carries its own root
+               ;; certificates, where curl would have needed the sandbox's.
+               (invoke (string-append #$tar "/bin/tar") "xzf" #$archive)
+               (chdir (find (lambda (f)
+                              (and (not (member f '("." "..")))
+                                   (file-is-directory? f)))
+                            (scandir ".")))
+               ;; The sandbox has no `/bin/sh', and pnpm spawns every package's
+               ;; lifecycle script through one: the shell is named rather than
+               ;; found, since PATH here holds no shell at all.
+               (invoke (string-append #$pnpm "/bin/pnpm")
+                       "install" "--frozen-lockfile"
+                       (string-append "--config.script-shell="
+                                      #$bash "/bin/bash"))
+               ;; pnpm records where it installed from, and when: absolute paths of the
+               ;; build directory and nanosecond timestamps of the lockfile are written
+               ;; into these three.  A build machine's own paths and clock in the output
+               ;; would make two builds of the same lockfile differ (measured: one run
+               ;; against another differed in the workspace-state file alone).
+               (for-each (lambda (f) (when (file-exists? f) (delete-file f)))
+                         '("node_modules/.modules.yaml"
+                           "node_modules/.pnpm/lock.yaml"
+                           "node_modules/.pnpm-workspace-state-v1.json"))
+               (let ((out #$output))
+                 (mkdir out)
+                 (copy-recursively "." out #:keep-mtime? #f)))))
+       #:hash hash #:hash-algo hash-algo #:recursive? #t
+       #:system system #:guile-for-build guile* #:local-build? #t
+       #:leaked-env-vars '("http_proxy" "https_proxy"
+                           "LC_ALL" "LC_MESSAGES" "LANG")))))
+
+(define-public eutopia-webui
+  (package
+    (name "eutopia-webui")
+    (version "0.1.0")
+    (source
+     (origin
+       (method pnpm-source-fetch)
+       ;; The archive URL and the hash of that archive: the method fetches it with
+       ;; Guix's own downloader before anything in this build runs.
+       (uri (cons "https://github.com/Astra-Lab-Group/eutopia-webui/archive/888a9cd1466d3802824ec27ab000c16ec5954a9f.tar.gz"
+                  "0a0hqzbqr8ybpbnyylna0bnjy9413mlvwj06ax2mkhsvbyxsva5b"))
+       ;; The hash of the checkout with its dependencies installed: the first build
+       ;; reports what it produced, and this is what every later build must reproduce.
+       (sha256 (base32 "17a05vvfb9894a98mck970qwmsz9qci5mzydv3h8ps4p03p9vx98"))))
+    (build-system trivial-build-system)
+    (arguments
+     (list #:modules '((guix build utils))
+           #:builder
+           #~(begin
+               (use-modules (guix build utils))
+               (let* ((work (string-append (getcwd) "/work"))
+                      (out #$output))
+                 (mkdir work)
+                 (copy-recursively #$source work #:keep-mtime? #f)
+                 (chdir work)
+                 (setenv "PATH" (string-append #$node "/bin:" #$pnpm-12.16 "/bin:"
+                                               (getenv "PATH")))
+                 (setenv "HOME" work)
+                 (setenv "XDG_CACHE_HOME" (string-append work "/cache"))
+                 (setenv "XDG_DATA_HOME" (string-append work "/data"))
+                 (setenv "XDG_CONFIG_HOME" (string-append work "/config"))
+                 ;; The build script is `tsc --noEmit && vite build'.  Its two halves
+                 ;; are run by node directly: `pnpm run' would spawn a shell the sandbox
+                 ;; does not have, and before that would re-verify the install by
+                 ;; running `install', a coreutils program absent from this PATH.
+                 (invoke (string-append #$node "/bin/node")
+                         "node_modules/typescript/bin/tsc" "--noEmit")
+                 (invoke (string-append #$node "/bin/node")
+                         "node_modules/vite/bin/vite.js" "build")
+                 (mkdir-p (string-append out "/share/eutopia/webui"))
+                 (copy-recursively "dist"
+                                   (string-append out "/share/eutopia/webui"))))))
+    (native-inputs (list node pnpm-12.16))
+    (synopsis "The Eutopia web interface: the page a browser loads")
+    (description
+     "The surface a browser drives the harness with: a TypeScript and React
+application built with Vite, served by eutopia-ui-server.  It speaks the protocol and
+reads nothing the stream does not carry.")
+    (home-page "https://github.com/Astra-Lab-Group/eutopia-webui")
+    (license license:agpl3+)))
+
+;; The interface server is a Guile library like every component, but it is not one: it
+;; declares no `component-provides`, so no evidence module is written for it — a
+;; deployment document names components, and this is the process that serves them.
+(define-public eutopia-ui-server
+  (package
+    (name "eutopia-ui-server")
+    (version "0.1.0")
+    (source (eutopia-source "eutopia-ui-server"
+                            "06b9e39453859d88bc5a0b2070e041c57ab7ae00"
+                            "0s6m065bkgqcgn86ch177h5bswfs1cqqmg46myd3hav47ry6qvil"))
+    (build-system guile-build-system)
+    (arguments
+     (list #:phases
+           #~(modify-phases %standard-phases
+               (add-after 'unpack 'flatten-src
+                 (lambda _
+                   (when (file-exists? "src")
+                     (copy-recursively "src" "src-tmp")
+                     (delete-file-recursively "src")
+                     (copy-recursively "src-tmp" ".")
+                     (delete-file-recursively "src-tmp"))
+                   (for-each (lambda (path)
+                               (when (file-exists? path)
+                                 (delete-file-recursively path)))
+                             '("guix.scm" "test" "tests" "scripts"))))
+               ;; The library is what a deployment's launcher calls; the program is what
+               ;; a deployment installs.  Without one the package could only be reached
+               ;; by writing the Scheme to call `web-adapter-main' by hand, which is
+               ;; what the demo launcher did.  The page it serves is the sibling
+               ;; package's, named here so the two are installed together.
+               (add-after 'install-documentation 'install-program
+                 (lambda* (#:key inputs outputs #:allow-other-keys)
+                   (let* ((out (assoc-ref outputs "out"))
+                          (guile (assoc-ref inputs "guile"))
+                          (webui (assoc-ref inputs "eutopia-webui"))
+                          (bin (string-append out "/bin"))
+                          (program (string-append bin "/eutopia-ui-server"))
+                          ;; Every input that ships Guile modules, the same way the
+                          ;; shell finds them: from the build's inputs rather than a
+                          ;; list of names that can fall behind the product.
+                          (dirs (let loop ((inputs (acons "out" out inputs))
+                                           (acc '()))
+                                  (cond ((null? inputs) (reverse acc))
+                                        ((let ((dir (cdar inputs)))
+                                           (and dir
+                                                (file-exists?
+                                                 (string-append dir "/share/guile/site/3.0"))))
+                                         (loop (cdr inputs) (cons (cdar inputs) acc)))
+                                        (else (loop (cdr inputs) acc))))))
+                     (mkdir-p bin)
+                     (call-with-output-file program
+                       (lambda (port)
+                         (format port "#!~a/bin/guile --no-auto-compile~%!#~%" guile)
+                         (format port "(set! %load-path (append '~s %load-path))~%"
+                                 (map (lambda (dir)
+                                        (string-append dir "/share/guile/site/3.0"))
+                                      dirs))
+                         (format port
+                                 (string-append
+                                  "(set! %load-compiled-path"
+                                  " (append '~s %load-compiled-path))~%")
+                                 (map (lambda (dir)
+                                        (string-append
+                                         dir "/lib/guile/3.0/site-ccache"))
+                                      dirs))
+                         (display
+                          (string-append
+                           "(use-modules (eutopia web-adapter))\n"
+                           ";; --port, --host and --assets, then the harness command\n"
+                           ";; as the rest of the line: the adapter spawns it.  The host\n"
+                           ";; is an address string here and an integer at the socket.\n"
+                           "(define (host-value v)\n"
+                           "  (cond ((string=? v \"any\") INADDR_ANY)\n"
+                           "        ((string=? v \"loopback\") INADDR_LOOPBACK)\n"
+                           "        (else (inet-pton AF_INET v))))\n"
+                           "(let loop ((args (cdr (command-line)))\n"
+                           "           (port 8000) (host \"loopback\")\n"
+                           "           (assets \"" webui "/share/eutopia/webui\") (harness '()))\n"
+                           "  (cond\n"
+                           "    ((null? args)\n"
+                           "     (web-adapter-main (reverse harness)\n"
+                           "                       #:port port #:host (host-value host) #:assets assets))\n"
+                           "    ((string=? (car args) \"--port\")\n"
+                           "     (loop (cddr args) (string->number (cadr args)) host assets harness))\n"
+                           "    ((string=? (car args) \"--host\")\n"
+                           "     (loop (cddr args) port (cadr args) assets harness))\n"
+                           "    ((string=? (car args) \"--assets\")\n"
+                           "     (loop (cddr args) port host (cadr args) harness))\n"
+                           "    (else (loop (cdr args) port host assets (cons (car args) harness)))))\n")
+                          port)))
+                     (chmod program #o755)))))))
+    (native-inputs (list guile-3.0))
+    (inputs (list eutopia-webui))
+    (propagated-inputs (list guile-3.0 guile-json-4))
+    (synopsis "The Eutopia interface server: the harness's protocol, served to a page")
+    (description
+     "The process that stands between a browser and the harness: it spawns the harness
+as its child, speaks the protocol to it over that child's standard streams, and serves
+the page and the events the page renders.  It holds one thing of its own — which tab
+read where — and infers nothing outside the stream.")
+    (home-page "https://github.com/Astra-Lab-Group/eutopia-ui-server")
+    (license license:agpl3+)))
 
 (define-public eutopia
   (package
