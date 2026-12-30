@@ -737,9 +737,13 @@ read where — and infers nothing outside the stream.")
     (source #f)
     (build-system trivial-build-system)
     (arguments '(#:builder (begin (mkdir %output) #t)))
-    ;; The program, and every package that ships a component module: the same list the
-    ;; program's build-time inputs come from.
-    (propagated-inputs (cons eutopia-cli %eutopia-component-packages))
+    ;; The program, every package that ships a component module, and the interface:
+    ;; installing the product is how a deployment gets a working page to open.  The
+    ;; interface server is not a component — it spawns the harness and speaks the
+    ;; protocol to it (interface.md §The process model) — so it is named here rather
+    ;; than in the component list, and it carries the page.
+    (propagated-inputs (append (list eutopia-cli eutopia-ui-server)
+                               %eutopia-component-packages))
     (synopsis "The Eutopia agent harness")
     (description
       "The Eutopia agent harness, installed as one: the command-line shell,
