@@ -209,8 +209,8 @@ and the rules a write to a context obeys.  It knows nothing about any applicatio
               #:name "eutopia-core"
    #:version "0.1.0"
               #:repo "eutopia"
-              #:commit "8616fa15780705b23ac2c3b87948389b2c1b5fd5"
-              #:hash "0bcm6lx0fd1llcly7816smn3zk2lxsnlsph99ja3vhdd1x4v5z1r"
+              #:commit "99c25b5ca51116182c1c0a17a0e9ce4619b77cd8"
+              #:hash "0alb0bknlxbsaj7rs3drr58hr62lacl1q37w974qb5jsilakr4h5"
               #:inputs (list eutopia-cordis guile-json-4)
               #:synopsis "The core library of the Eutopia harness"
               #:description
