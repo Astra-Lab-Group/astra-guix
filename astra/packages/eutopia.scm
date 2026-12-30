@@ -42,7 +42,7 @@
             eutopia-storage
             eutopia-cli))
 
-(define %eutopia-release "0.6.2")
+(define %eutopia-release "0.6.3")
 
 ;; assembly.md §Resolution: a tag or commit row is checked against "evidence recorded with
 ;; the package when it was built — the commit it came from, and the tags that point at
@@ -209,8 +209,8 @@ and the rules a write to a context obeys.  It knows nothing about any applicatio
               #:name "eutopia-core"
    #:version "0.1.0"
               #:repo "eutopia"
-              #:commit "fb7463b1e121767f8990a7bc0759cc9284693afb"
-              #:hash "1zfgf3q3x0rvq7jyi6bm0cswjf541swnisdfqlz7acagdg8n12vz"
+              #:commit "7d92c3af6e8812a152e6dc5b9ef1ae720fc8a020"
+              #:hash "1pxwyb2ddrmi4habi77l6am63nkng2pnvrz84d3xgzypjzbrizkc"
               #:inputs (list eutopia-cordis guile-json-4)
               #:synopsis "The core library of the Eutopia harness"
               #:description
@@ -249,8 +249,8 @@ an operation is permitted at all, and owning what the harness carries out with."
    #:name "eutopia-tools"
    #:version "0.1.0"
    #:repo "eutopia-tools"
-   #:commit "0b5cdea12a2e22bc52e086005c5ae5c18a364e91"
-   #:hash "1lkg9z2s9a5841fgwd3ilbsiwq3qpj3ygga15wnihgfiwkqdydcn"
+   #:commit "ad82d425bc4367bdd855ebb69f79f043edb227f9"
+   #:hash "1b4ypw37194338vpqzgrqbaahmnyyncilcbrb44rs06s01dl9qm4"
    #:inputs (list eutopia-core eutopia-cordis)
    #:synopsis "What a model can call, and how a call reaches a capability"
    #:description
