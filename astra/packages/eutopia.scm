@@ -42,7 +42,7 @@
             eutopia-storage
             eutopia-cli))
 
-(define %eutopia-release "0.6.0")
+(define %eutopia-release "0.6.1")
 
 ;; assembly.md §Resolution: a tag or commit row is checked against "evidence recorded with
 ;; the package when it was built — the commit it came from, and the tags that point at
@@ -209,8 +209,8 @@ and the rules a write to a context obeys.  It knows nothing about any applicatio
               #:name "eutopia-core"
    #:version "0.1.0"
               #:repo "eutopia"
-              #:commit "e002621de17654f34c4ae87b117c587c1556068f"
-              #:hash "1hi1wzqz7a1jg750iq4894c9lw2zsyl5gmssr62376jcgm03phq8"
+              #:commit "8616fa15780705b23ac2c3b87948389b2c1b5fd5"
+              #:hash "0bcm6lx0fd1llcly7816smn3zk2lxsnlsph99ja3vhdd1x4v5z1r"
               #:inputs (list eutopia-cordis guile-json-4)
               #:synopsis "The core library of the Eutopia harness"
               #:description
@@ -249,8 +249,8 @@ an operation is permitted at all, and owning what the harness carries out with."
    #:name "eutopia-tools"
    #:version "0.1.0"
    #:repo "eutopia-tools"
-   #:commit "288cc3370c46ae9d1ce47bcc2309314459ae6c04"
-   #:hash "0bh5pdzlxim8ssxyh7vy2cmz8m1h18q562f89bw2glwgi4mzbfzy"
+   #:commit "0b5cdea12a2e22bc52e086005c5ae5c18a364e91"
+   #:hash "1lkg9z2s9a5841fgwd3ilbsiwq3qpj3ygga15wnihgfiwkqdydcn"
    #:inputs (list eutopia-core eutopia-cordis)
    #:synopsis "What a model can call, and how a call reaches a capability"
    #:description
@@ -275,8 +275,8 @@ credentials the harness itself holds.  Neither is a policy about what an agent m
    #:name "eutopia-norma"
    #:version "0.1.0"
    #:repo "astra-norma"
-   #:commit "097ddebf5d02e1ff134ad36cf54b0950cbb9fc0a"
-   #:hash "00s0fj3ndpgfslaqvc3fh7831781zhcj1mylxvn0w7cg215z8n4m"
+   #:commit "3d34ca4c90a07c15e07f3e6ed2e1dd37243d6c02"
+   #:hash "1nwyql7kwbxlaixgzr67031b2zyidf5mpgxr4ny7sfqixassn5xm"
    #:synopsis "Working principles, delivered in layers"
    #:description
    "The principles a session's declared scopes select, contributed to the context rather
