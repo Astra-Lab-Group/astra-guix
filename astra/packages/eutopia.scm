@@ -42,7 +42,7 @@
             eutopia-storage
             eutopia-cli))
 
-(define %eutopia-release "0.6.1")
+(define %eutopia-release "0.6.2")
 
 ;; assembly.md §Resolution: a tag or commit row is checked against "evidence recorded with
 ;; the package when it was built — the commit it came from, and the tags that point at
@@ -209,8 +209,8 @@ and the rules a write to a context obeys.  It knows nothing about any applicatio
               #:name "eutopia-core"
    #:version "0.1.0"
               #:repo "eutopia"
-              #:commit "99c25b5ca51116182c1c0a17a0e9ce4619b77cd8"
-              #:hash "0alb0bknlxbsaj7rs3drr58hr62lacl1q37w974qb5jsilakr4h5"
+              #:commit "fb7463b1e121767f8990a7bc0759cc9284693afb"
+              #:hash "1zfgf3q3x0rvq7jyi6bm0cswjf541swnisdfqlz7acagdg8n12vz"
               #:inputs (list eutopia-cordis guile-json-4)
               #:synopsis "The core library of the Eutopia harness"
               #:description
