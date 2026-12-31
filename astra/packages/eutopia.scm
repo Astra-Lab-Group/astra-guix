@@ -42,7 +42,7 @@
             eutopia-storage
             eutopia-cli))
 
-(define %eutopia-release "0.6.3")
+(define %eutopia-release "0.6.4")
 
 ;; assembly.md §Resolution: a tag or commit row is checked against "evidence recorded with
 ;; the package when it was built — the commit it came from, and the tags that point at
@@ -209,8 +209,8 @@ and the rules a write to a context obeys.  It knows nothing about any applicatio
               #:name "eutopia-core"
    #:version "0.1.0"
               #:repo "eutopia"
-              #:commit "7d92c3af6e8812a152e6dc5b9ef1ae720fc8a020"
-              #:hash "1pxwyb2ddrmi4habi77l6am63nkng2pnvrz84d3xgzypjzbrizkc"
+              #:commit "675e1a9f4268920254dc6964cf1cf2d4f58a554e"
+              #:hash "0kdl41942hqfr6ci655gs8g369l2rzabznh8l3x9m0dv7q8sl6qm"
               #:inputs (list eutopia-cordis guile-json-4)
               #:synopsis "The core library of the Eutopia harness"
               #:description
@@ -329,8 +329,8 @@ locator, an attachment carried as a reference, and the registry those are stored
    #:name "eutopia-protocol"
    #:version "0.1.0"
    #:repo "eutopia-protocol"
-   #:commit "3febabdc52748495d02c9e43ee8715f4fc25c4bb"
-   #:hash "1z90cws5ac2abzlcfwr4zrvvlwv37ih44s4ab5fgrmps1impi4ki"
+   #:commit "246067a5f80d923c155080878ce9ad9d9fd1ef38"
+   #:hash "1gha8vw355hcpzdm9x6ahl5wn0bsykwcb1pzw0apbi7xp9n9v649"
    #:inputs (list eutopia-core eutopia-cordis guile-json-4)
    #:synopsis "The harness's outward interface: a host, and the adapters that speak protocols"
    #:description
@@ -380,8 +380,8 @@ nothing else: reaching an endpoint is the protocol's work and permission is anot
       #:name "eutopia-cli"
    #:version "0.1.0"
       #:repo "eutopia-cli"
-      #:commit "83b7e14e2d33f18b9257801784cc5637313ad933"
-      #:hash "08valla0sjdrnmzs8vkcq9alpbqbgl09wp5pfymhzbfr8yrwn7vp"
+      #:commit "4ce2d79261d63fc2019119ad9996c9cb48e8e36e"
+      #:hash "1bmw1bs1x1x56ydanif38d8nsrchnlwm5f1p9ah99iq5nfnyc9ic"
       #:inputs (list eutopia-core eutopia-cordis guile-json-4)
       #:script-inputs %eutopia-component-packages
       #:synopsis "One task, one run, one output"
@@ -585,11 +585,11 @@ and this wires it to a terminal."))
        (method pnpm-source-fetch)
        ;; The archive URL and the hash of that archive: the method fetches it with
        ;; Guix's own downloader before anything in this build runs.
-       (uri (cons "https://github.com/Astra-Lab-Group/eutopia-webui/archive/888a9cd1466d3802824ec27ab000c16ec5954a9f.tar.gz"
-                  "0a0hqzbqr8ybpbnyylna0bnjy9413mlvwj06ax2mkhsvbyxsva5b"))
+       (uri (cons "https://github.com/Astra-Lab-Group/eutopia-webui/archive/c4be2355bd8516c5d6ef6cfdf1594e843d53e9ad.tar.gz"
+                  "03kkldmkv5417ss69nv6iqq39nsxpc96fwfmvgvf94k4lhfcwa1m"))
        ;; The hash of the checkout with its dependencies installed: the first build
        ;; reports what it produced, and this is what every later build must reproduce.
-       (sha256 (base32 "17a05vvfb9894a98mck970qwmsz9qci5mzydv3h8ps4p03p9vx98"))))
+       (sha256 (base32 "1471k707akfzwdp9bahkl19vvcnpr98cxsd7dpap803vffmhd7ny"))))
     (build-system trivial-build-system)
     (arguments
      (list #:modules '((guix build utils))
@@ -635,8 +635,8 @@ reads nothing the stream does not carry.")
     (name "eutopia-ui-server")
     (version "0.1.0")
     (source (eutopia-source "eutopia-ui-server"
-                            "06b9e39453859d88bc5a0b2070e041c57ab7ae00"
-                            "0s6m065bkgqcgn86ch177h5bswfs1cqqmg46myd3hav47ry6qvil"))
+                            "af53050e66e14c0cd00891edd5476dec179c2425"
+                            "0azc0hlrld08m652cpna79hjbn7d57s0crggr92g5ynhba9ihf99"))
     (build-system guile-build-system)
     (arguments
      (list #:phases
