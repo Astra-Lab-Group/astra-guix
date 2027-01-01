@@ -48,12 +48,12 @@
 ;; version of the build behind it — the release and the commit — so a surface can tell the
 ;; reader what it reached. The build supplies these; a source tree that was not packaged
 ;; says nothing, which is a different fact from an empty version.
-(define %eutopia-commit "675e1a9f4268920254dc6964cf1cf2d4f58a554e")
+(define %eutopia-commit "9f9a9cb00837bd90998150402d1490960ac5e406")
 
 ;; The interface server's own commit: the same handshake, the same reason, a different
 ;; repository. Named once so the source it fetches and the version its launcher states
 ;; cannot drift apart.
-(define %eutopia-ui-server-commit "af53050e66e14c0cd00891edd5476dec179c2425")
+(define %eutopia-ui-server-commit "a8445e01aeb270a9c13c2068f87af49c44d24d62")
 
 ;; assembly.md §Resolution: a tag or commit row is checked against "evidence recorded with
 ;; the package when it was built — the commit it came from, and the tags that point at
@@ -221,7 +221,7 @@ and the rules a write to a context obeys.  It knows nothing about any applicatio
    #:version "0.1.0"
               #:repo "eutopia"
               #:commit %eutopia-commit
-              #:hash "0kdl41942hqfr6ci655gs8g369l2rzabznh8l3x9m0dv7q8sl6qm"
+              #:hash "0r00rq7z8fvsmr0wjh7jvkv8p1j7jxahm8g1l36493m6xpr7s7z0"
               #:inputs (list eutopia-cordis guile-json-4)
               #:synopsis "The core library of the Eutopia harness"
               #:description
@@ -260,8 +260,8 @@ an operation is permitted at all, and owning what the harness carries out with."
    #:name "eutopia-tools"
    #:version "0.1.0"
    #:repo "eutopia-tools"
-   #:commit "ad82d425bc4367bdd855ebb69f79f043edb227f9"
-   #:hash "1b4ypw37194338vpqzgrqbaahmnyyncilcbrb44rs06s01dl9qm4"
+   #:commit "b73c4bc963b8434a5407cadd72a3d92e0b828ce0"
+   #:hash "0hmxkzmqp7wnrab6wakqankh0cwazwj15gxxnmw6msqlkaqgwsmj"
    #:inputs (list eutopia-core eutopia-cordis)
    #:synopsis "What a model can call, and how a call reaches a capability"
    #:description
@@ -606,8 +606,8 @@ and this wires it to a terminal."))
        (method pnpm-source-fetch)
        ;; The archive URL and the hash of that archive: the method fetches it with
        ;; Guix's own downloader before anything in this build runs.
-       (uri (cons "https://github.com/Astra-Lab-Group/eutopia-webui/archive/c4be2355bd8516c5d6ef6cfdf1594e843d53e9ad.tar.gz"
-                  "03kkldmkv5417ss69nv6iqq39nsxpc96fwfmvgvf94k4lhfcwa1m"))
+       (uri (cons "https://github.com/Astra-Lab-Group/eutopia-webui/archive/4f3fd4cbf23d6aa974ed7033d2a46e1796c56215.tar.gz"
+                  "1mm67qbfk54b1lcrybbq7cw95g0bwrflkjiszjqxfzkkggxpwl2l"))
        ;; The hash of the checkout with its dependencies installed: the first build
        ;; reports what it produced, and this is what every later build must reproduce.
        (sha256 (base32 "1471k707akfzwdp9bahkl19vvcnpr98cxsd7dpap803vffmhd7ny"))))
@@ -657,7 +657,7 @@ reads nothing the stream does not carry.")
     (version "0.1.0")
     (source (eutopia-source "eutopia-ui-server"
                             %eutopia-ui-server-commit
-                            "0azc0hlrld08m652cpna79hjbn7d57s0crggr92g5ynhba9ihf99"))
+                            "0pnpfrsfjvcqkn7khbrf5rrs5rxwfl5zdvbp539wcbcgsi2sb3g3"))
     (build-system guile-build-system)
     (arguments
      (list #:phases
