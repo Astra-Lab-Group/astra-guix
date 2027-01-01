@@ -50,6 +50,11 @@
 ;; says nothing, which is a different fact from an empty version.
 (define %eutopia-commit "675e1a9f4268920254dc6964cf1cf2d4f58a554e")
 
+;; The interface server's own commit: the same handshake, the same reason, a different
+;; repository. Named once so the source it fetches and the version its launcher states
+;; cannot drift apart.
+(define %eutopia-ui-server-commit "af53050e66e14c0cd00891edd5476dec179c2425")
+
 ;; assembly.md §Resolution: a tag or commit row is checked against "evidence recorded with
 ;; the package when it was built — the commit it came from, and the tags that point at
 ;; it". The generator reads every module the package ships, takes `component-provides` and
@@ -651,7 +656,7 @@ reads nothing the stream does not carry.")
     (name "eutopia-ui-server")
     (version "0.1.0")
     (source (eutopia-source "eutopia-ui-server"
-                            "af53050e66e14c0cd00891edd5476dec179c2425"
+                            %eutopia-ui-server-commit
                             "0azc0hlrld08m652cpna79hjbn7d57s0crggr92g5ynhba9ihf99"))
     (build-system guile-build-system)
     (arguments
@@ -708,6 +713,17 @@ reads nothing the stream does not carry.")
                                         (string-append
                                          dir "/lib/guile/3.0/site-ccache"))
                                       dirs))
+                         ;; protocol.md §Handshake: the build supplies its own program
+                         ;; version, and this launcher is the process the interface server
+                         ;; runs in, so this is where a packaged tree states it — the same
+                         ;; two variables the shell states, read back by `server-versions`
+                         ;; at /api/peer. Nothing supplies `EUTOPIA_DIRTY` here: a build
+                         ;; from a fixed archive is not a modified tree.
+                         (display
+                          (string-append
+                           "(setenv \"EUTOPIA_RELEASE\" \"" #$%eutopia-release "\")\n"
+                           "(setenv \"EUTOPIA_COMMIT\" \"" #$%eutopia-ui-server-commit "\")\n")
+                          port)
                          (display
                           (string-append
                            "(use-modules (eutopia web-adapter))\n"
