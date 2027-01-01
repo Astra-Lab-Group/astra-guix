@@ -610,7 +610,7 @@ and this wires it to a terminal."))
                   "1mm67qbfk54b1lcrybbq7cw95g0bwrflkjiszjqxfzkkggxpwl2l"))
        ;; The hash of the checkout with its dependencies installed: the first build
        ;; reports what it produced, and this is what every later build must reproduce.
-       (sha256 (base32 "1471k707akfzwdp9bahkl19vvcnpr98cxsd7dpap803vffmhd7ny"))))
+       (sha256 (base32 "1jbar007szph9h121drn9ag4iig9zgvqzj1rwjw3ridaf1jsqm0b"))))
     (build-system trivial-build-system)
     (arguments
      (list #:modules '((guix build utils))
