@@ -44,6 +44,12 @@
 
 (define %eutopia-release "0.6.4")
 
+;; The commit that release came from. protocol.md §Handshake: a `hello` carries the program
+;; version of the build behind it — the release and the commit — so a surface can tell the
+;; reader what it reached. The build supplies these; a source tree that was not packaged
+;; says nothing, which is a different fact from an empty version.
+(define %eutopia-commit "675e1a9f4268920254dc6964cf1cf2d4f58a554e")
+
 ;; assembly.md §Resolution: a tag or commit row is checked against "evidence recorded with
 ;; the package when it was built — the commit it came from, and the tags that point at
 ;; it". The generator reads every module the package ships, takes `component-provides` and
@@ -209,7 +215,7 @@ and the rules a write to a context obeys.  It knows nothing about any applicatio
               #:name "eutopia-core"
    #:version "0.1.0"
               #:repo "eutopia"
-              #:commit "675e1a9f4268920254dc6964cf1cf2d4f58a554e"
+              #:commit %eutopia-commit
               #:hash "0kdl41942hqfr6ci655gs8g369l2rzabznh8l3x9m0dv7q8sl6qm"
               #:inputs (list eutopia-cordis guile-json-4)
               #:synopsis "The core library of the Eutopia harness"
@@ -467,6 +473,16 @@ and this wires it to a terminal."))
                                         (string-append
                                          dir "/lib/guile/3.0/site-ccache"))
                                       dirs))
+                         ;; protocol.md §Handshake: the build supplies its own program
+                         ;; version, and the shell is the process the harness runs in, so
+                         ;; this is where a packaged tree states it. Nothing supplies
+                         ;; `EUTOPIA_DIRTY` here: a build from a fixed archive is not a
+                         ;; modified tree, and a value nothing supplied stays absent.
+                         (display
+                          (string-append
+                           "(setenv \"EUTOPIA_RELEASE\" \"" #$%eutopia-release "\")\n"
+                           "(setenv \"EUTOPIA_COMMIT\" \"" #$%eutopia-commit "\")\n")
+                          port)
                          (display
                           (string-append
                            "(use-modules (ice-9 match) (srfi srfi-1)"
