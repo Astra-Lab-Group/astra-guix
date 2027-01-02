@@ -48,7 +48,7 @@
 ;; version of the build behind it — the release and the commit — so a surface can tell the
 ;; reader what it reached. The build supplies these; a source tree that was not packaged
 ;; says nothing, which is a different fact from an empty version.
-(define %eutopia-commit "684a784cf8ea247849e549b3e8fad90acbdc52eb")
+(define %eutopia-commit "a0ee0341f3436631d561d28cafea2a9c0a215fe6")
 
 ;; The interface server's own commit: the same handshake, the same reason, a different
 ;; repository. Named once so the source it fetches and the version its launcher states
@@ -221,7 +221,7 @@ and the rules a write to a context obeys.  It knows nothing about any applicatio
    #:version "0.1.0"
               #:repo "eutopia"
               #:commit %eutopia-commit
-              #:hash "0jsxqklpwfb7a97pc262qbk2crsrl659v14240ylkxw8qifilnxp"
+              #:hash "0wjyygdsp7j19iqw5vpf9vbrr83xksjwgwjssin93wi5ja8g59s7"
               #:inputs (list eutopia-cordis guile-json-4)
               #:synopsis "The core library of the Eutopia harness"
               #:description
