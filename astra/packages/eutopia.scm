@@ -260,8 +260,8 @@ an operation is permitted at all, and owning what the harness carries out with."
    #:name "eutopia-tools"
    #:version "0.1.0"
    #:repo "eutopia-tools"
-   #:commit "b73c4bc963b8434a5407cadd72a3d92e0b828ce0"
-   #:hash "0hmxkzmqp7wnrab6wakqankh0cwazwj15gxxnmw6msqlkaqgwsmj"
+   #:commit "1356ef83f34116a407272dcd9eca4ba0d8a22998"
+   #:hash "0ilkh739wahhzi31hyxl49655n4plafv1wg0b13ljgakxvll9qd6"
    #:inputs (list eutopia-core eutopia-cordis)
    #:synopsis "What a model can call, and how a call reaches a capability"
    #:description
