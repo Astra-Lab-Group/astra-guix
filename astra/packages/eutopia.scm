@@ -48,7 +48,7 @@
 ;; version of the build behind it — the release and the commit — so a surface can tell the
 ;; reader what it reached. The build supplies these; a source tree that was not packaged
 ;; says nothing, which is a different fact from an empty version.
-(define %eutopia-commit "a0ee0341f3436631d561d28cafea2a9c0a215fe6")
+(define %eutopia-commit "29d9e5a80e1f927c103c1b3c14ea42907f874374")
 
 ;; The interface server's own commit: the same handshake, the same reason, a different
 ;; repository. Named once so the source it fetches and the version its launcher states
@@ -221,7 +221,7 @@ and the rules a write to a context obeys.  It knows nothing about any applicatio
    #:version "0.1.0"
               #:repo "eutopia"
               #:commit %eutopia-commit
-              #:hash "0wjyygdsp7j19iqw5vpf9vbrr83xksjwgwjssin93wi5ja8g59s7"
+              #:hash "17pzvl843y79cg2j63vxkadz5ij37kn33n1cs5pmb7hkjl88fq2f"
               #:inputs (list eutopia-cordis guile-json-4)
               #:synopsis "The core library of the Eutopia harness"
               #:description
@@ -260,8 +260,8 @@ an operation is permitted at all, and owning what the harness carries out with."
    #:name "eutopia-tools"
    #:version "0.1.0"
    #:repo "eutopia-tools"
-   #:commit "1356ef83f34116a407272dcd9eca4ba0d8a22998"
-   #:hash "0ilkh739wahhzi31hyxl49655n4plafv1wg0b13ljgakxvll9qd6"
+   #:commit "e4ab79dd95b4b54cdf077fe8b3185fa10fc249ca"
+   #:hash "0wi6blv3nc78841hhvagbdgwlnqqra6nldamcl3c2hwnm1pwnfh2"
    #:inputs (list eutopia-core eutopia-cordis)
    #:synopsis "What a model can call, and how a call reaches a capability"
    #:description
