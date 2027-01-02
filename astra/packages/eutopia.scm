@@ -42,13 +42,13 @@
             eutopia-storage
             eutopia-cli))
 
-(define %eutopia-release "0.6.4")
+(define %eutopia-release "0.6.5")
 
 ;; The commit that release came from. protocol.md §Handshake: a `hello` carries the program
 ;; version of the build behind it — the release and the commit — so a surface can tell the
 ;; reader what it reached. The build supplies these; a source tree that was not packaged
 ;; says nothing, which is a different fact from an empty version.
-(define %eutopia-commit "cd82dbf3ef03deca34e87dab6d2ca3f8651fd01f")
+(define %eutopia-commit "54f7d5e8f732a51d0b1e768408bdf1c48b969d64")
 
 ;; The interface server's own commit: the same handshake, the same reason, a different
 ;; repository. Named once so the source it fetches and the version its launcher states
@@ -221,7 +221,7 @@ and the rules a write to a context obeys.  It knows nothing about any applicatio
    #:version "0.1.0"
               #:repo "eutopia"
               #:commit %eutopia-commit
-              #:hash "1iaxjq46sklhp6gms09d2algk6l38s7kgpzvmg1bywhfbpklqf3b"
+              #:hash "1jbxabzh1n8249ghq1mcx34k84p09981a5cca5qsv91a489nvkjl"
               #:inputs (list eutopia-cordis guile-json-4)
               #:synopsis "The core library of the Eutopia harness"
               #:description
@@ -340,8 +340,8 @@ locator, an attachment carried as a reference, and the registry those are stored
    #:name "eutopia-protocol"
    #:version "0.1.0"
    #:repo "eutopia-protocol"
-   #:commit "246067a5f80d923c155080878ce9ad9d9fd1ef38"
-   #:hash "1gha8vw355hcpzdm9x6ahl5wn0bsykwcb1pzw0apbi7xp9n9v649"
+   #:commit "408b4a0f16163c62d06e34694e001c71e87983a0"
+   #:hash "134v224y4d3rvlkb4qgi41w91r3rhzwrvi9cws82k5x1s3vq2rxl"
    #:inputs (list eutopia-core eutopia-cordis guile-json-4)
    #:synopsis "The harness's outward interface: a host, and the adapters that speak protocols"
    #:description
@@ -606,11 +606,11 @@ and this wires it to a terminal."))
        (method pnpm-source-fetch)
        ;; The archive URL and the hash of that archive: the method fetches it with
        ;; Guix's own downloader before anything in this build runs.
-       (uri (cons "https://github.com/Astra-Lab-Group/eutopia-webui/archive/4f3fd4cbf23d6aa974ed7033d2a46e1796c56215.tar.gz"
-                  "1mm67qbfk54b1lcrybbq7cw95g0bwrflkjiszjqxfzkkggxpwl2l"))
+       (uri (cons "https://github.com/Astra-Lab-Group/eutopia-webui/archive/0107c4c8d3e3227e810388ebceba819821dd5987.tar.gz"
+                  "0iskf1x0kp5c8js3fnab37nw5mya20swxlfwfkpp9slkb898jjfd"))
        ;; The hash of the checkout with its dependencies installed: the first build
        ;; reports what it produced, and this is what every later build must reproduce.
-       (sha256 (base32 "1jbar007szph9h121drn9ag4iig9zgvqzj1rwjw3ridaf1jsqm0b"))))
+       (sha256 (base32 "05ic9lvi9js4wb5gnryb93frwikblj29ivdip5wr1j71xazc54ip"))))
     (build-system trivial-build-system)
     (arguments
      (list #:modules '((guix build utils))
