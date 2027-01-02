@@ -340,8 +340,8 @@ locator, an attachment carried as a reference, and the registry those are stored
    #:name "eutopia-protocol"
    #:version "0.1.0"
    #:repo "eutopia-protocol"
-   #:commit "408b4a0f16163c62d06e34694e001c71e87983a0"
-   #:hash "134v224y4d3rvlkb4qgi41w91r3rhzwrvi9cws82k5x1s3vq2rxl"
+   #:commit "924ea9c10dda1e26abe7acfbedcf9b97963915f7"
+   #:hash "1kic80j2fs4skqsqryfj910ilf4djd83kpix3d5b28k0gml4invc"
    #:inputs (list eutopia-core eutopia-cordis guile-json-4)
    #:synopsis "The harness's outward interface: a host, and the adapters that speak protocols"
    #:description
